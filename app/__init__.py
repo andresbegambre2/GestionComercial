@@ -1,8 +1,10 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
 from sqlalchemy import text
 
 db = SQLAlchemy()
+migrate = Migrate()
 
 
 def create_app():
@@ -11,6 +13,9 @@ def create_app():
     app.config.from_object("config.Config")
 
     db.init_app(app)
+    migrate.init_app(app, db)
+
+    from app.models import Categoria, Producto, Unidad, Proveedor
 
     @app.route("/")
     def inicio():
