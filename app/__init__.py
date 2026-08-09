@@ -48,6 +48,9 @@ def create_app(test_config=None):
     from app.routes.reporte_routes import reporte_bp
     app.register_blueprint(reporte_bp)
 
+    from app.routes.riesgo_routes import riesgo_bp
+    app.register_blueprint(riesgo_bp)
+
     @app.route("/")
     def inicio():
         from app.services.reporte_service import obtener_resumen_operativo

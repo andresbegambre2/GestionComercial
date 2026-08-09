@@ -16,7 +16,7 @@ def generar_numero_venta():
     return f"VEN-{1 if ultima is None else ultima.id + 1:06d}"
 
 
-def crear_venta(cliente_id, fecha, tipo_pago, abono_inicial, observaciones, unidad_ids):
+def crear_venta(cliente_id, fecha, tipo_pago, abono_inicial, observaciones, unidad_ids, fecha_vencimiento=None):
     ids = _obtener_unidad_ids(unidad_ids)
     try:
         cliente_id = int(cliente_id)
@@ -27,6 +27,12 @@ def crear_venta(cliente_id, fecha, tipo_pago, abono_inicial, observaciones, unid
     tipo_pago = str(tipo_pago).upper()
     if tipo_pago not in {"CONTADO", "CREDITO"}:
         raise ValueError("La forma de pago seleccionada no es válida.")
+    if tipo_pago == "CREDITO" and fecha_vencimiento is None:
+        raise ValueError("La fecha de vencimiento es obligatoria para una venta a crédito.")
+    if fecha_vencimiento is not None and fecha_vencimiento < fecha:
+        raise ValueError("La fecha de vencimiento no puede ser anterior a la venta.")
+    if tipo_pago == "CONTADO":
+        fecha_vencimiento = None
     abono = _obtener_valor(abono_inicial, "El abono inicial")
     try:
         with db.session.begin_nested():
@@ -36,7 +42,7 @@ def crear_venta(cliente_id, fecha, tipo_pago, abono_inicial, observaciones, unid
             unidades = db.session.execute(select(Unidad).where(Unidad.id.in_(ids)).with_for_update()).scalars().all()
             if len(unidades) != len(ids) or any(unidad.estado != "DISPONIBLE" for unidad in unidades):
                 raise ValueError("Una o más unidades ya no están disponibles para la venta.")
-            venta = Venta(numero=generar_numero_venta(), fecha=fecha, cliente_id=cliente.id, tipo_pago=tipo_pago, total=Decimal("0.00"), saldo=Decimal("0.00"), estado="PAGADA", observaciones=observaciones or None)
+            venta = Venta(numero=generar_numero_venta(), fecha=fecha, fecha_vencimiento=fecha_vencimiento, cliente_id=cliente.id, tipo_pago=tipo_pago, total=Decimal("0.00"), saldo=Decimal("0.00"), estado="PAGADA", observaciones=observaciones or None)
             db.session.add(venta)
             total = Decimal("0.00")
             for unidad in unidades:

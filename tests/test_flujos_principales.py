@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 import unittest
 
@@ -7,7 +7,9 @@ from app.models.categoria import Categoria
 from app.models.cliente import Cliente
 from app.models.producto import Producto
 from app.models.proveedor import Proveedor
+from app.models.venta import Venta
 from app.services.compra_service import crear_compra
+from app.services.riesgo_service import calcular_estado_riesgo
 from app.services.venta_service import crear_venta, registrar_pago
 
 
@@ -37,7 +39,7 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         self.assertEqual(len(unidades), 3)
         self.assertTrue(all(unidad.estado == "DISPONIBLE" for unidad in unidades))
         unidad = unidades[0]
-        venta = crear_venta(self.cliente.id, date.today(), "CREDITO", "300.00", None, [unidad.id])
+        venta = crear_venta(self.cliente.id, date.today(), "CREDITO", "300.00", None, [unidad.id], date.today() + timedelta(days=10))
         self.assertEqual(venta.total, Decimal("800.00"))
         self.assertEqual(venta.saldo, Decimal("500.00"))
         self.assertEqual(unidad.estado, "VENDIDA")
@@ -53,3 +55,16 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         db.session.commit()
         with self.assertRaisesRegex(ValueError, "disponible"):
             crear_compra(self.proveedor.id, date.today(), None, [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500"}])
+
+    def test_estados_de_riesgo_se_calculan_por_saldo_y_vencimiento(self):
+        hoy = date.today()
+        venta = Venta(total=Decimal("800"), saldo=Decimal("500"), fecha_vencimiento=hoy + timedelta(days=10))
+        self.assertEqual(calcular_estado_riesgo(venta, hoy)[0], "AL_DIA")
+        venta.fecha_vencimiento = hoy + timedelta(days=3)
+        self.assertEqual(calcular_estado_riesgo(venta, hoy)[0], "PROXIMA_A_VENCER")
+        venta.fecha_vencimiento = hoy - timedelta(days=4)
+        estado, dias = calcular_estado_riesgo(venta, hoy)
+        self.assertEqual(estado, "ATRASADA")
+        self.assertEqual(dias, 4)
+        venta.saldo = Decimal("0")
+        self.assertEqual(calcular_estado_riesgo(venta, hoy)[0], "PAGADA")

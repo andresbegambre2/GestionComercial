@@ -8,10 +8,17 @@ from wtforms.validators import DataRequired, InputRequired, NumberRange, Optiona
 class VentaForm(FlaskForm):
     cliente_id = SelectField("Cliente", coerce=int, validators=[DataRequired()])
     fecha = DateField("Fecha de venta", default=date.today, format="%Y-%m-%d", validators=[DataRequired()])
+    fecha_vencimiento = DateField("Fecha de vencimiento", format="%Y-%m-%d", validators=[Optional()])
     tipo_pago = SelectField("Forma de pago", choices=[("CONTADO", "Contado"), ("CREDITO", "Crédito")], validators=[DataRequired()])
     abono_inicial = DecimalField("Abono inicial", default=0, places=2, validators=[InputRequired(), NumberRange(min=0)])
     observaciones = TextAreaField("Observaciones", validators=[Optional()])
     submit = SubmitField("Registrar venta")
+
+    def validate_fecha_vencimiento(self, field):
+        if self.tipo_pago.data == "CREDITO" and not field.data:
+            raise ValueError("La fecha de vencimiento es obligatoria para una venta a crédito.")
+        if field.data and self.fecha.data and field.data < self.fecha.data:
+            raise ValueError("La fecha de vencimiento no puede ser anterior a la venta.")
 
 
 class PagoVentaForm(FlaskForm):

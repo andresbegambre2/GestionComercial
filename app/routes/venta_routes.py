@@ -24,7 +24,7 @@ def nueva():
     unidad_ids = request.form.getlist("unidad_id[]")
     if form.validate_on_submit():
         try:
-            venta = crear_venta(form.cliente_id.data, form.fecha.data, form.tipo_pago.data, form.abono_inicial.data, form.observaciones.data, unidad_ids)
+            venta = crear_venta(form.cliente_id.data, form.fecha.data, form.tipo_pago.data, form.abono_inicial.data, form.observaciones.data, unidad_ids, form.fecha_vencimiento.data)
         except ValueError as error:
             flash(str(error), "danger")
         except SQLAlchemyError:

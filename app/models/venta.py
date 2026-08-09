@@ -7,6 +7,7 @@ class Venta(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     numero = db.Column(db.String(30), unique=True, nullable=False)
     fecha = db.Column(db.Date, nullable=False)
+    fecha_vencimiento = db.Column(db.Date, nullable=True)
     cliente_id = db.Column(
         db.Integer,
         db.ForeignKey("clientes.id"),

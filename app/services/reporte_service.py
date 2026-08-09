@@ -6,6 +6,7 @@ from app import db
 from app.models.cliente import Cliente
 from app.models.unidad import Unidad
 from app.models.venta import Venta
+from app.services.riesgo_service import obtener_indicadores_riesgo
 
 
 def obtener_resumen_operativo():
@@ -16,7 +17,7 @@ def obtener_resumen_operativo():
         .scalar()
     )
 
-    return {
+    resumen = {
         "clientes_activos": Cliente.query.filter_by(activo=True).count(),
         "unidades_disponibles": Unidad.query.filter_by(estado="DISPONIBLE").count(),
         "ventas_registradas": Venta.query.count(),
@@ -29,3 +30,5 @@ def obtener_resumen_operativo():
             .all()
         )
     }
+    resumen.update(obtener_indicadores_riesgo())
+    return resumen
