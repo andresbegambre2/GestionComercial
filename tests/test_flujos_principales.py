@@ -8,7 +8,6 @@ from app.models.cliente import Cliente
 from app.models.producto import Producto
 from app.models.proveedor import Proveedor
 from app.services.compra_service import crear_compra
-from app.services.unidad_service import registrar_unidad_desde_compra
 from app.services.venta_service import crear_venta, registrar_pago
 
 
@@ -33,12 +32,18 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         self.context.pop()
 
     def test_compra_ingreso_venta_y_pago(self):
-        compra = crear_compra(self.proveedor.id, date.today(), None, [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500.00"}])
-        unidad = registrar_unidad_desde_compra(compra.id, compra.detalles[0].id, "SERIE-1")
+        compra = crear_compra(self.proveedor.id, date.today(), None, [{"producto_id": self.producto.id, "cantidad": 3, "costo_unitario": "500.00"}])
+        unidades = compra.unidades
+        self.assertEqual(len(unidades), 3)
+        self.assertTrue(all(unidad.estado == "DISPONIBLE" for unidad in unidades))
+        unidad = unidades[0]
         venta = crear_venta(self.cliente.id, date.today(), "CREDITO", "300.00", None, [unidad.id])
         self.assertEqual(venta.total, Decimal("800.00"))
         self.assertEqual(venta.saldo, Decimal("500.00"))
         self.assertEqual(unidad.estado, "VENDIDA")
+        self.assertEqual(sum(unidad.estado == "DISPONIBLE" for unidad in compra.unidades), 2)
+        with self.assertRaisesRegex(ValueError, "disponibles"):
+            crear_venta(self.cliente.id, date.today(), "CONTADO", "700.00", None, [unidad.id])
         venta = registrar_pago(venta.id, date.today(), "500.00")
         self.assertEqual(venta.saldo, Decimal("0.00"))
         self.assertEqual(venta.estado, "PAGADA")

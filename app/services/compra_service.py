@@ -7,6 +7,7 @@ from app.models.compra import Compra
 from app.models.detalle_compra import DetalleCompra
 from app.models.producto import Producto
 from app.models.proveedor import Proveedor
+from app.models.unidad import Unidad
 
 
 def generar_numero_compra():
@@ -62,7 +63,7 @@ def crear_compra(proveedor_id, fecha, observaciones, detalles):
 
                 if producto is None or not producto.activo:
                     raise ValueError(
-                        "Uno de los productos seleccionados no existe."
+                        "Uno de los productos seleccionados no está disponible."
                     )
 
                 productos_agregados.add(producto_id)
@@ -71,14 +72,25 @@ def crear_compra(proveedor_id, fecha, observaciones, detalles):
                     Decimal(cantidad) * costo_unitario
                 ).quantize(Decimal("0.01"))
 
-                compra.detalles.append(
-                    DetalleCompra(
-                        producto_id=producto.id,
-                        cantidad=cantidad,
-                        costo_unitario=costo_unitario,
-                        subtotal=subtotal
-                    )
+                detalle_compra = DetalleCompra(
+                    producto_id=producto.id,
+                    cantidad=cantidad,
+                    costo_unitario=costo_unitario,
+                    subtotal=subtotal
                 )
+                compra.detalles.append(detalle_compra)
+                db.session.flush()
+
+                for _ in range(cantidad):
+                    unidad = Unidad(
+                        codigo="PENDIENTE",
+                        estado="DISPONIBLE",
+                        producto_id=producto.id,
+                        compra_id=compra.id
+                    )
+                    db.session.add(unidad)
+                    db.session.flush()
+                    unidad.codigo = f"UNI-{unidad.id:06d}"
 
                 total += subtotal
 
