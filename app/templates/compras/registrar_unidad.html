@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar unidad - Gestión Comercial{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <div class="text-muted small mb-1">INGRESO DE UNIDAD</div>
+        <h2 class="mb-1">Registrar unidad física</h2>
+        <p class="text-muted mb-0">
+            Compra {{ compra.numero }} · {{ detalle.producto.nombre }}
+        </p>
+    </div>
+
+    <a
+        href="{{ url_for('compras.detalle', compra_id=compra.id) }}"
+        class="btn btn-outline-secondary"
+    >
+        Volver a la compra
+    </a>
+
+</div>
+
+
+<div class="row g-4">
+
+    <div class="col-lg-4">
+
+        <div class="card h-100">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-4">Control de ingreso</h5>
+
+                <div class="mb-3">
+                    <div class="text-muted small">Compradas</div>
+                    <div class="fs-5 fw-semibold">{{ detalle.cantidad }}</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="text-muted small">Registradas</div>
+                    <div class="fs-5 fw-semibold">{{ resumen_detalle.registradas }}</div>
+                </div>
+
+                <div>
+                    <div class="text-muted small">Pendientes</div>
+                    <div class="fs-4 fw-bold">{{ resumen_detalle.pendientes }}</div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-8">
+
+        <div class="card p-4">
+
+            {% if resumen_detalle.pendientes > 0 %}
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                {% for error in form.errors.get('csrf_token', []) %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+
+                <div class="mb-4">
+
+                    {{ form.numero_serie.label(class="form-label") }}
+
+                    {{ form.numero_serie(
+                        class="form-control" + (" is-invalid" if form.numero_serie.errors else ""),
+                        placeholder="Ej: ABC123456"
+                    ) }}
+
+                    <div class="form-text">
+                        Es opcional si el producto no maneja número de serie.
+                    </div>
+
+                    {% for error in form.numero_serie.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="alert alert-light border">
+
+                    <strong>Código automático</strong>
+
+                    <div class="text-muted">
+                        El sistema asignará automáticamente el siguiente código de unidad.
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a
+                        href="{{ url_for('compras.detalle', compra_id=compra.id) }}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Cancelar
+                    </a>
+
+                    {{ form.submit(class="btn btn-dark px-4") }}
+
+                </div>
+
+            </form>
+
+            {% else %}
+
+            <div class="text-center py-4">
+
+                <h5>Ingreso completado</h5>
+
+                <p class="text-muted mb-3">
+                    Ya registraste todas las unidades de este producto para la compra.
+                </p>
+
+                <a
+                    href="{{ url_for('compras.detalle', compra_id=compra.id) }}"
+                    class="btn btn-dark"
+                >
+                    Volver a la compra
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

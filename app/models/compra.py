@@ -40,3 +40,8 @@ class Compra(db.Model):
         back_populates="compra",
         cascade="all, delete-orphan"
     )
+
+    unidades = db.relationship(
+        "Unidad",
+        back_populates="compra"
+    )

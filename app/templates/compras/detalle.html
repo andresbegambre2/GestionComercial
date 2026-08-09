@@ -119,6 +119,73 @@
 
     </div>
 
+    <hr class="my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Ingreso de unidades físicas</h5>
+            <p class="text-muted mb-0">
+                Registra cada unidad recibida y asígnala a esta compra.
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th class="text-end">Compradas</th>
+                    <th class="text-end">Registradas</th>
+                    <th class="text-end">Pendientes</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for resumen in resumen_unidades %}
+
+                <tr>
+                    <td>
+                        <div class="fw-semibold">
+                            {{ resumen.detalle.producto.nombre }}
+                        </div>
+                        <div class="text-muted small">
+                            {{ resumen.detalle.producto.codigo }}
+                        </div>
+                    </td>
+
+                    <td class="text-end">{{ resumen.detalle.cantidad }}</td>
+
+                    <td class="text-end">{{ resumen.registradas }}</td>
+
+                    <td class="text-end fw-semibold">{{ resumen.pendientes }}</td>
+
+                    <td class="text-end">
+                        {% if resumen.pendientes > 0 %}
+                            <a
+                                href="{{ url_for('compras.nueva_unidad', compra_id=compra.id, detalle_id=resumen.detalle.id) }}"
+                                class="btn btn-outline-dark btn-sm"
+                            >
+                                Registrar unidad
+                            </a>
+                        {% else %}
+                            <span class="badge text-bg-success">Completo</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
     {% if compra.observaciones %}
 
     <hr class="my-4">

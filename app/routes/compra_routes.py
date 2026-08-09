@@ -1,13 +1,19 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.forms.compra_form import CompraForm
+from app.forms.unidad_compra_form import UnidadCompraForm
 from app.models.producto import Producto
 from app.models.proveedor import Proveedor
 from app.services.compra_service import (
     crear_compra,
     obtener_compra,
     obtener_compras
+)
+from app.services.unidad_service import (
+    obtener_detalle_compra,
+    obtener_resumen_unidades_compra,
+    registrar_unidad_desde_compra
 )
 
 
@@ -94,7 +100,87 @@ def detalle(compra_id):
     if compra is None:
         return "Compra no encontrada", 404
 
-    return render_template("compras/detalle.html", compra=compra)
+    try:
+        resumen_unidades = obtener_resumen_unidades_compra(compra)
+    except SQLAlchemyError:
+        flash(
+            "No fue posible cargar el ingreso de unidades. Intenta nuevamente.",
+            "danger"
+        )
+        resumen_unidades = []
+
+    return render_template(
+        "compras/detalle.html",
+        compra=compra,
+        resumen_unidades=resumen_unidades
+    )
+
+
+@compra_bp.route(
+    "/<int:compra_id>/detalles/<int:detalle_id>/unidades/nueva",
+    methods=["GET", "POST"]
+)
+def nueva_unidad(compra_id, detalle_id):
+    try:
+        compra = obtener_compra(compra_id)
+        detalle = obtener_detalle_compra(compra_id, detalle_id)
+    except SQLAlchemyError:
+        flash(
+            "No fue posible cargar la información de la compra. Intenta nuevamente.",
+            "danger"
+        )
+        return redirect(url_for("compras.lista"))
+
+    if compra is None or detalle is None:
+        return "Compra o detalle de compra no encontrado", 404
+
+    try:
+        resumen_unidades = obtener_resumen_unidades_compra(compra)
+    except SQLAlchemyError:
+        flash(
+            "No fue posible cargar el ingreso de unidades. Intenta nuevamente.",
+            "danger"
+        )
+        return redirect(url_for("compras.detalle", compra_id=compra.id))
+
+    resumen_detalle = next(
+        resumen
+        for resumen in resumen_unidades
+        if resumen["detalle"].id == detalle.id
+    )
+
+    form = UnidadCompraForm()
+
+    if form.validate_on_submit():
+        try:
+            registrar_unidad_desde_compra(
+                compra_id=compra.id,
+                detalle_id=detalle.id,
+                numero_serie=form.numero_serie.data or None
+            )
+        except ValueError as error:
+            flash(str(error), "danger")
+        except IntegrityError:
+            flash(
+                "El número de serie ya está registrado. Verifica la información.",
+                "danger"
+            )
+        except SQLAlchemyError:
+            flash(
+                "No fue posible registrar la unidad. Intenta nuevamente.",
+                "danger"
+            )
+        else:
+            flash("Unidad registrada correctamente.", "success")
+            return redirect(url_for("compras.detalle", compra_id=compra.id))
+
+    return render_template(
+        "compras/registrar_unidad.html",
+        form=form,
+        compra=compra,
+        detalle=detalle,
+        resumen_detalle=resumen_detalle
+    )
 
 
 def _obtener_proveedores_activos():

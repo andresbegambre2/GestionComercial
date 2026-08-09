@@ -40,7 +40,17 @@ class Unidad(db.Model):
         nullable=False
     )
 
+    compra_id = db.Column(
+        db.Integer,
+        db.ForeignKey("compras.id")
+    )
+
     producto = db.relationship(
         "Producto",
+        back_populates="unidades"
+    )
+
+    compra = db.relationship(
+        "Compra",
         back_populates="unidades"
     )
