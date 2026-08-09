@@ -58,7 +58,38 @@
         .stat-icon { width: 46px; height: 46px; display: inline-grid; place-items: center; border-radius: 12px; font-size: 1.3rem; }
         .stat-primary { color: var(--gc-primary); background: #e7f0f9; } .stat-success { color: var(--gc-success); background: #e7f6ee; } .stat-warning { color: var(--gc-warning); background: #fff4dc; } .stat-info { color: var(--gc-info); background: #e6f3fa; }
         .section-kicker { color: var(--gc-muted); font-size: .74rem; font-weight: 750; letter-spacing: .07em; }
-        @media (max-width: 991.98px) { .page-container { margin-top: 24px; } .navbar-nav { padding: .75rem 0; } }
+        @media (max-width: 991.98px) {
+            .page-container { margin-top: 24px; }
+            .navbar-nav { padding: .75rem 0; }
+            .navbar-nav .nav-link { padding: .65rem .75rem !important; }
+        }
+        @media (max-width: 767.98px) {
+            .page-container { margin: 18px auto 32px; padding: 0 12px; }
+            .navbar > .container { padding-left: 12px; padding-right: 12px; }
+            .navbar-brand { font-size: .95rem; min-width: 0; }
+            .navbar-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .page-container > .d-flex.justify-content-between,
+            .page-container .card > .d-flex.justify-content-between {
+                align-items: stretch !important;
+                flex-direction: column;
+                gap: .75rem;
+            }
+            .page-container > .d-flex.justify-content-between > .d-flex,
+            .page-container .card > .d-flex.justify-content-between > .d-flex,
+            .page-container .d-flex.gap-2 { flex-wrap: wrap; }
+            .page-container > .d-flex.justify-content-between > .d-flex .btn,
+            .page-container .card > .d-flex.justify-content-between > .d-flex .btn { flex: 1 1 auto; }
+            .card.p-4 { padding: 1rem !important; }
+            .card-body { padding: 1rem; }
+            .table-responsive { margin-left: -1rem; margin-right: -1rem; padding-left: 1rem; padding-right: 1rem; }
+            .table { min-width: 640px; }
+            .table th, .table td { white-space: nowrap; }
+            .btn-group { display: flex; flex-wrap: wrap; gap: .4rem; }
+            .btn-group > .btn { border-radius: 8px !important; flex: 1 0 auto; }
+            .stat-card .fs-2, .stat-card .fs-3, .fs-3.fw-bold { font-size: 1.5rem !important; overflow-wrap: anywhere; }
+            .section-kicker { font-size: .68rem; }
+            .form-control, .form-select { min-height: 42px; }
+        }
 
     </style>
 

@@ -66,6 +66,10 @@ def create_app(test_config=None):
                 "ventas_totales": 0,
                 "saldo_creditos": 0,
                 "ultimas_ventas": [],
+                "clientes_atrasados": 0,
+                "ventas_atrasadas": 0,
+                "cartera_vencida": 0,
+                "pagos_proximos": 0,
             }
 
         return render_template("inicio.html", resumen=resumen)

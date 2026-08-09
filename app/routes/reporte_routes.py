@@ -19,7 +19,11 @@ def resumen():
             "ventas_registradas": 0,
             "ventas_totales": 0,
             "saldo_creditos": 0,
-            "ultimas_ventas": []
+            "ultimas_ventas": [],
+            "clientes_atrasados": 0,
+            "ventas_atrasadas": 0,
+            "cartera_vencida": 0,
+            "pagos_proximos": 0
         }
 
     return render_template("reportes/resumen.html", resumen=resumen_operativo)
