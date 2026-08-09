@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Compras - Gestión Comercial{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="mb-1">Compras</h2>
+        <p class="text-muted mb-0">
+            Registra y consulta las compras realizadas a proveedores.
+        </p>
+    </div>
+
+    <a
+        href="{{ url_for('compras.nueva') }}"
+        class="btn btn-dark"
+    >
+        + Nueva compra
+    </a>
+
+</div>
+
+
+<div class="card p-4">
+
+    {% if compras %}
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Fecha</th>
+                    <th>Proveedor</th>
+                    <th>Productos</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for compra in compras %}
+
+                <tr>
+                    <td>
+                        <a
+                            href="{{ url_for('compras.detalle', compra_id=compra.id) }}"
+                            class="fw-semibold text-decoration-none"
+                        >
+                            {{ compra.numero }}
+                        </a>
+                    </td>
+
+                    <td>{{ compra.fecha.strftime('%d/%m/%Y') }}</td>
+
+                    <td>{{ compra.proveedor.nombre }}</td>
+
+                    <td>{{ compra.detalles|length }}</td>
+
+                    <td class="fw-semibold">
+                        ${{ "{:,.0f}".format(compra.total) }}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="text-center py-5">
+
+        <h5>No hay compras registradas</h5>
+
+        <p class="text-muted">
+            Registra la primera compra para llevar el control de tus proveedores.
+        </p>
+
+        <a
+            href="{{ url_for('compras.nueva') }}"
+            class="btn btn-dark"
+        >
+            Crear primera compra
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

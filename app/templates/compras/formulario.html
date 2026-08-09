@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva compra - Gestión Comercial{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="mb-1">Nueva compra</h2>
+        <p class="text-muted mb-0">
+            Registra los productos adquiridos a un proveedor.
+        </p>
+    </div>
+
+    <a
+        href="{{ url_for('compras.lista') }}"
+        class="btn btn-outline-secondary"
+    >
+        Volver
+    </a>
+
+</div>
+
+
+<form method="POST">
+
+    {{ form.hidden_tag() }}
+
+    {% for error in form.errors.get('csrf_token', []) %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endfor %}
+
+    <div class="card p-4 mb-4">
+
+        <div class="row g-4">
+
+            <div class="col-12">
+                <h5 class="mb-0">Información de la compra</h5>
+                <hr>
+            </div>
+
+            <div class="col-md-6">
+
+                {{ form.proveedor_id.label(class="form-label") }}
+
+                {{ form.proveedor_id(
+                    class="form-select" + (" is-invalid" if form.proveedor_id.errors else "")
+                ) }}
+
+                {% for error in form.proveedor_id.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+
+                {% if not form.proveedor_id.choices %}
+                    <div class="form-text text-danger">
+                        Debes registrar un proveedor activo antes de crear una compra.
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <div class="col-md-6">
+
+                {{ form.fecha.label(class="form-label") }}
+
+                {{ form.fecha(
+                    class="form-control" + (" is-invalid" if form.fecha.errors else "")
+                ) }}
+
+                {% for error in form.fecha.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+
+            </div>
+
+            <div class="col-12">
+
+                {{ form.observaciones.label(class="form-label") }}
+
+                {{ form.observaciones(
+                    class="form-control",
+                    rows="3",
+                    placeholder="Observaciones opcionales"
+                ) }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h5 class="mb-1">Detalle de la compra</h5>
+                <p class="text-muted mb-0">
+                    Agrega los productos, cantidades y costos unitarios.
+                </p>
+            </div>
+
+            <button type="button" id="agregar-detalle" class="btn btn-outline-dark">
+                + Agregar producto
+            </button>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th style="width: 150px;">Cantidad</th>
+                        <th style="width: 190px;">Costo unitario</th>
+                        <th class="text-end" style="width: 170px;">Subtotal</th>
+                        <th style="width: 60px;"></th>
+                    </tr>
+                </thead>
+
+                <tbody id="detalles-compra">
+
+                    {% for detalle in detalles %}
+
+                    <tr class="detalle-row">
+
+                        <td>
+                            <select name="producto_id[]" class="form-select producto-select" required>
+                                <option value="">Selecciona un producto</option>
+                                {% for producto in productos %}
+                                    <option
+                                        value="{{ producto.id }}"
+                                        data-costo="{{ producto.costo }}"
+                                        {% if (producto.id|string) == (detalle.producto_id|string) %}selected{% endif %}
+                                    >
+                                        {{ producto.codigo }} - {{ producto.nombre }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                name="cantidad[]"
+                                class="form-control cantidad-input"
+                                min="1"
+                                step="1"
+                                value="{{ detalle.cantidad }}"
+                                required
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                name="costo_unitario[]"
+                                class="form-control costo-input"
+                                min="0"
+                                step="0.01"
+                                value="{{ detalle.costo_unitario }}"
+                                required
+                            >
+                        </td>
+
+                        <td class="text-end fw-semibold subtotal">$0</td>
+
+                        <td class="text-end">
+                            <button
+                                type="button"
+                                class="btn btn-outline-danger btn-sm eliminar-detalle"
+                                aria-label="Eliminar producto"
+                            >
+                                ×
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-end">Total</th>
+                        <th id="total-compra" class="text-end">$0</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+
+            </table>
+
+        </div>
+
+        {% if not productos %}
+            <div class="alert alert-warning mb-0">
+                Debes registrar un producto activo antes de crear una compra.
+            </div>
+        {% endif %}
+
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <a
+                href="{{ url_for('compras.lista') }}"
+                class="btn btn-outline-secondary"
+            >
+                Cancelar
+            </a>
+
+            {{ form.submit(class="btn btn-dark px-4") }}
+
+        </div>
+
+    </div>
+
+</form>
+
+
+<template id="detalle-template">
+    <tr class="detalle-row">
+        <td>
+            <select name="producto_id[]" class="form-select producto-select" required>
+                <option value="">Selecciona un producto</option>
+                {% for producto in productos %}
+                    <option value="{{ producto.id }}" data-costo="{{ producto.costo }}">
+                        {{ producto.codigo }} - {{ producto.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </td>
+        <td>
+            <input type="number" name="cantidad[]" class="form-control cantidad-input" min="1" step="1" required>
+        </td>
+        <td>
+            <input type="number" name="costo_unitario[]" class="form-control costo-input" min="0" step="0.01" required>
+        </td>
+        <td class="text-end fw-semibold subtotal">$0</td>
+        <td class="text-end">
+            <button type="button" class="btn btn-outline-danger btn-sm eliminar-detalle" aria-label="Eliminar producto">×</button>
+        </td>
+    </tr>
+</template>
+
+
+<script>
+    const detallesCompra = document.getElementById("detalles-compra");
+    const totalCompra = document.getElementById("total-compra");
+
+    function formatearMoneda(valor) {
+        return "$" + valor.toLocaleString("es-CO", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function calcularFila(fila) {
+        const cantidad = Number(fila.querySelector(".cantidad-input").value) || 0;
+        const costo = Number(fila.querySelector(".costo-input").value) || 0;
+        const subtotal = cantidad * costo;
+
+        fila.querySelector(".subtotal").textContent = formatearMoneda(subtotal);
+
+        return subtotal;
+    }
+
+    function calcularTotal() {
+        let total = 0;
+
+        detallesCompra.querySelectorAll(".detalle-row").forEach((fila) => {
+            total += calcularFila(fila);
+        });
+
+        totalCompra.textContent = formatearMoneda(total);
+    }
+
+    function configurarFila(fila) {
+        const producto = fila.querySelector(".producto-select");
+        const costo = fila.querySelector(".costo-input");
+
+        producto.addEventListener("change", () => {
+            const opcion = producto.options[producto.selectedIndex];
+
+            if (!costo.value && opcion.dataset.costo) {
+                costo.value = opcion.dataset.costo;
+            }
+
+            calcularTotal();
+        });
+
+        fila.querySelectorAll(".cantidad-input, .costo-input").forEach((campo) => {
+            campo.addEventListener("input", calcularTotal);
+        });
+
+        fila.querySelector(".eliminar-detalle").addEventListener("click", () => {
+            fila.remove();
+            calcularTotal();
+        });
+    }
+
+    detallesCompra.querySelectorAll(".detalle-row").forEach(configurarFila);
+
+    document.getElementById("agregar-detalle").addEventListener("click", () => {
+        const contenido = document.getElementById("detalle-template").content.cloneNode(true);
+        const fila = contenido.querySelector(".detalle-row");
+
+        detallesCompra.appendChild(contenido);
+        configurarFila(detallesCompra.lastElementChild);
+    });
+
+    calcularTotal();
+</script>
+
+{% endblock %}

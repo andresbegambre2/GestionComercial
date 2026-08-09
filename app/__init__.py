@@ -29,6 +29,9 @@ def create_app():
     from app.routes.proveedor_routes import proveedor_bp
     app.register_blueprint(proveedor_bp)
 
+    from app.routes.compra_routes import compra_bp
+    app.register_blueprint(compra_bp)
+
     @app.route("/")
     def inicio():
         return "GestionComercial funcionando correctamente"

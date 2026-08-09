@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ compra.numero }} - Gestión Comercial{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <div class="text-muted small mb-1">COMPRA</div>
+        <h2 class="fw-bold mb-1">{{ compra.numero }}</h2>
+        <p class="text-muted mb-0">
+            Registrada el {{ compra.fecha.strftime('%d/%m/%Y') }}
+        </p>
+    </div>
+
+    <a
+        href="{{ url_for('compras.lista') }}"
+        class="btn btn-outline-secondary"
+    >
+        Volver a compras
+    </a>
+
+</div>
+
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-8">
+
+        <div class="card h-100">
+
+            <div class="card-body p-4">
+
+                <div class="text-muted small mb-1">PROVEEDOR</div>
+                <div class="fs-5 fw-semibold">{{ compra.proveedor.nombre }}</div>
+
+                {% if compra.proveedor.telefono %}
+                    <div class="text-muted mt-2">{{ compra.proveedor.telefono }}</div>
+                {% endif %}
+
+                {% if compra.proveedor.municipio %}
+                    <div class="text-muted">{{ compra.proveedor.municipio }}</div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card h-100">
+
+            <div class="card-body p-4">
+
+                <div class="text-muted small mb-1">TOTAL DE COMPRA</div>
+                <div class="fs-3 fw-bold">${{ "{:,.0f}".format(compra.total) }}</div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="card p-4">
+
+    <h5 class="fw-bold mb-4">Productos comprados</h5>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th class="text-end">Cantidad</th>
+                    <th class="text-end">Costo unitario</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for detalle in compra.detalles %}
+
+                <tr>
+                    <td>
+                        <div class="fw-semibold">{{ detalle.producto.nombre }}</div>
+                        <div class="text-muted small">{{ detalle.producto.codigo }}</div>
+                    </td>
+
+                    <td class="text-end">{{ detalle.cantidad }}</td>
+
+                    <td class="text-end">
+                        ${{ "{:,.0f}".format(detalle.costo_unitario) }}
+                    </td>
+
+                    <td class="text-end fw-semibold">
+                        ${{ "{:,.0f}".format(detalle.subtotal) }}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Total</th>
+                    <th class="text-end">${{ "{:,.0f}".format(compra.total) }}</th>
+                </tr>
+            </tfoot>
+
+        </table>
+
+    </div>
+
+    {% if compra.observaciones %}
+
+    <hr class="my-4">
+
+    <div class="text-muted small mb-1">OBSERVACIONES</div>
+    <div>{{ compra.observaciones }}</div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
