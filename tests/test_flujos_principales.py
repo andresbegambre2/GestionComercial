@@ -1,0 +1,50 @@
+from datetime import date
+from decimal import Decimal
+import unittest
+
+from app import create_app, db
+from app.models.categoria import Categoria
+from app.models.cliente import Cliente
+from app.models.producto import Producto
+from app.models.proveedor import Proveedor
+from app.services.compra_service import crear_compra
+from app.services.unidad_service import registrar_unidad_desde_compra
+from app.services.venta_service import crear_venta, registrar_pago
+
+
+class FlujosPrincipalesTestCase(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app({"TESTING": True, "WTF_CSRF_ENABLED": False, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
+        self.context = self.app.app_context()
+        self.context.push()
+        db.create_all()
+        self.categoria = Categoria(nombre="Televisores", activo=True)
+        self.proveedor = Proveedor(nombre="Proveedor", activo=True)
+        self.cliente = Cliente(cedula="123456", nombre="Cliente", activo=True)
+        db.session.add_all([self.categoria, self.proveedor, self.cliente])
+        db.session.flush()
+        self.producto = Producto(codigo="TV-40", nombre="TV 40 pulgadas", categoria_id=self.categoria.id, costo=Decimal("500.00"), precio_contado=Decimal("700.00"), precio_credito=Decimal("800.00"), activo=True)
+        db.session.add(self.producto)
+        db.session.commit()
+
+    def tearDown(self):
+        db.session.remove()
+        db.drop_all()
+        self.context.pop()
+
+    def test_compra_ingreso_venta_y_pago(self):
+        compra = crear_compra(self.proveedor.id, date.today(), None, [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500.00"}])
+        unidad = registrar_unidad_desde_compra(compra.id, compra.detalles[0].id, "SERIE-1")
+        venta = crear_venta(self.cliente.id, date.today(), "CREDITO", "300.00", None, [unidad.id])
+        self.assertEqual(venta.total, Decimal("800.00"))
+        self.assertEqual(venta.saldo, Decimal("500.00"))
+        self.assertEqual(unidad.estado, "VENDIDA")
+        venta = registrar_pago(venta.id, date.today(), "500.00")
+        self.assertEqual(venta.saldo, Decimal("0.00"))
+        self.assertEqual(venta.estado, "PAGADA")
+
+    def test_no_permite_compra_de_producto_inactivo(self):
+        self.producto.activo = False
+        db.session.commit()
+        with self.assertRaisesRegex(ValueError, "disponible"):
+            crear_compra(self.proveedor.id, date.today(), None, [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500"}])

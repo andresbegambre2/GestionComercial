@@ -18,6 +18,12 @@ def generar_numero_venta():
 
 def crear_venta(cliente_id, fecha, tipo_pago, abono_inicial, observaciones, unidad_ids):
     ids = _obtener_unidad_ids(unidad_ids)
+    try:
+        cliente_id = int(cliente_id)
+    except (TypeError, ValueError):
+        raise ValueError("Debes seleccionar un cliente válido.") from None
+    if cliente_id <= 0:
+        raise ValueError("Debes seleccionar un cliente válido.")
     tipo_pago = str(tipo_pago).upper()
     if tipo_pago not in {"CONTADO", "CREDITO"}:
         raise ValueError("La forma de pago seleccionada no es válida.")

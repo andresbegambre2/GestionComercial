@@ -29,7 +29,7 @@ def crear_compra(proveedor_id, fecha, observaciones, detalles):
         with db.session.begin_nested():
             proveedor = db.session.get(Proveedor, proveedor_id)
 
-            if proveedor is None:
+            if proveedor is None or not proveedor.activo:
                 raise ValueError("El proveedor seleccionado no existe.")
 
             compra = Compra(
@@ -60,7 +60,7 @@ def crear_compra(proveedor_id, fecha, observaciones, detalles):
 
                 producto = db.session.get(Producto, producto_id)
 
-                if producto is None:
+                if producto is None or not producto.activo:
                     raise ValueError(
                         "Uno de los productos seleccionados no existe."
                     )

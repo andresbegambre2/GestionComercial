@@ -4,6 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app import db
 from app.models.compra import Compra
 from app.models.detalle_compra import DetalleCompra
+from app.models.producto import Producto
 from app.models.unidad import Unidad
 
 
@@ -23,16 +24,23 @@ def generar_codigo_unidad():
 
 
 def crear_unidad(producto_id, numero_serie=None):
+    producto = db.session.get(Producto, producto_id)
+    if producto is None or not producto.activo:
+        raise ValueError("El producto seleccionado no está disponible.")
 
     unidad = Unidad(
         codigo=generar_codigo_unidad(),
-        numero_serie=numero_serie,
-        producto_id=producto_id,
+        numero_serie=(numero_serie or "").strip() or None,
+        producto_id=producto.id,
         estado="DISPONIBLE"
     )
 
-    db.session.add(unidad)
-    db.session.commit()
+    try:
+        db.session.add(unidad)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        raise
 
     return unidad
 

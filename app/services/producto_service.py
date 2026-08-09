@@ -22,7 +22,8 @@ def crear_producto(
     if Producto.query.filter_by(codigo=codigo).first() is not None:
         raise ValueError("Ya existe un producto con este código.")
 
-    if db.session.get(Categoria, categoria_id) is None:
+    categoria = db.session.get(Categoria, categoria_id)
+    if categoria is None or not categoria.activo:
         raise ValueError("La categoría seleccionada no existe.")
 
     producto = Producto(
@@ -68,6 +69,18 @@ def actualizar_producto(
     precio_contado,
     precio_credito
 ):
+    codigo = (codigo or "").strip()
+    if not codigo:
+        raise ValueError("El código del producto es obligatorio.")
+
+    existente = Producto.query.filter_by(codigo=codigo).first()
+    if existente is not None and existente.id != producto.id:
+        raise ValueError("Ya existe un producto con este código.")
+
+    categoria = db.session.get(Categoria, categoria_id)
+    if categoria is None or not categoria.activo:
+        raise ValueError("La categoría seleccionada no está disponible.")
+
     producto.codigo = codigo
     producto.nombre = nombre
     producto.descripcion = descripcion
@@ -76,7 +89,11 @@ def actualizar_producto(
     producto.precio_contado = precio_contado
     producto.precio_credito = precio_credito
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        raise
 
     return producto
 

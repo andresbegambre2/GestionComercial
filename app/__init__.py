@@ -7,15 +7,18 @@ db = SQLAlchemy()
 migrate = Migrate()
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
 
     app.config.from_object("config.Config")
 
+    if test_config:
+        app.config.update(test_config)
+
     db.init_app(app)
     migrate.init_app(app, db)
 
-    from app.models import Categoria, Cliente, Producto, Unidad, Proveedor, Venta
+    from app.models import Categoria, Cliente, Compra, DetalleCompra, DetalleVenta, PagoVenta, Producto, Unidad, Proveedor, Venta
 
     from app.routes.producto_routes import producto_bp
     app.register_blueprint(producto_bp)
