@@ -15,7 +15,7 @@ from app.services.venta_service import crear_venta, registrar_pago
 
 class FlujosPrincipalesTestCase(unittest.TestCase):
     def setUp(self):
-        self.app = create_app({"TESTING": True, "WTF_CSRF_ENABLED": False, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:"})
+        self.app = create_app({"TESTING": True, "WTF_CSRF_ENABLED": False, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:", "ADMIN_USERNAME": "admin", "ADMIN_PASSWORD": "clave-prueba-segura"})
         self.context = self.app.app_context()
         self.context.push()
         db.create_all()
@@ -80,7 +80,7 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
             self.cliente.id, date.today(), "CREDITO", "100", None,
             [compra.unidades[0].id], date.today() + timedelta(days=2)
         )
-        cliente = self.app.test_client()
+        cliente = self._cliente_autenticado()
         casos = [
             ("/clientes/?q=Clien", b"Cliente"),
             ("/clientes/?q=123456", b"Cliente"),
@@ -115,3 +115,26 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
             respuesta = cliente.get(url)
             self.assertEqual(respuesta.status_code, 200, url)
             self.assertNotIn(venta.numero.encode(), respuesta.data, url)
+
+    def test_autenticacion_protege_las_rutas_internas(self):
+        cliente = self.app.test_client()
+        respuesta = cliente.get("/clientes/")
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn("/login?next=/clientes/", respuesta.location)
+
+        respuesta = cliente.post("/login", data={"nombre_usuario": "admin", "password": "incorrecta"})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn(b"incorrectos", respuesta.data)
+
+        respuesta = cliente.post("/login", data={"nombre_usuario": "admin", "password": "clave-prueba-segura"}, follow_redirects=True)
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn(b"Panel operativo", respuesta.data)
+
+        respuesta = cliente.post("/logout", follow_redirects=True)
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn(b"Iniciar sesi", respuesta.data)
+
+    def _cliente_autenticado(self):
+        cliente = self.app.test_client()
+        cliente.post("/login", data={"nombre_usuario": "admin", "password": "clave-prueba-segura"})
+        return cliente

@@ -34,3 +34,7 @@ El sistema permitirá gestionar:
 ## Estado del proyecto
 
 En desarrollo.
+
+## Administrador inicial
+
+Antes del primer inicio de sesión, configura `ADMIN_PASSWORD` en el entorno y ejecuta las migraciones. La aplicación creará el usuario `admin` (o el valor de `ADMIN_USERNAME`) con la contraseña almacenada mediante hash. En producción configura también `SESSION_COOKIE_SECURE=true` y una `SECRET_KEY` aleatoria.

@@ -101,6 +101,7 @@
 
     <!-- NAVBAR -->
 
+    {% if session.get('usuario_id') %}
     <nav class="navbar navbar-dark navbar-expand-lg">
 
         <div class="container">
@@ -162,11 +163,16 @@
                     <i class="bi bi-bar-chart-line me-1"></i>Reportes
                 </a>
 
+                <form method="post" action="{{ url_for('auth.logout') }}" class="d-flex align-items-center ms-lg-2">
+                    <button class="nav-link border-0 bg-transparent text-start w-100" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Salir</button>
+                </form>
+
             </div></div>
 
         </div>
 
     </nav>
+    {% endif %}
 
 
     <!-- CONTENIDO -->

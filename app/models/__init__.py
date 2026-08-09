@@ -8,3 +8,4 @@ from app.models.cliente import Cliente
 from app.models.venta import Venta
 from app.models.detalle_venta import DetalleVenta
 from app.models.pago_venta import PagoVenta
+from app.models.usuario import Usuario

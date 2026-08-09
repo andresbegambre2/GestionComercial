@@ -1,4 +1,4 @@
-from flask import Flask, flash, render_template
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import text
@@ -19,7 +19,10 @@ def create_app(test_config=None):
     db.init_app(app)
     migrate.init_app(app, db)
 
-    from app.models import Categoria, Cliente, Compra, DetalleCompra, DetalleVenta, PagoVenta, Producto, Unidad, Proveedor, Venta
+    from app.models import Categoria, Cliente, Compra, DetalleCompra, DetalleVenta, PagoVenta, Producto, Unidad, Proveedor, Usuario, Venta
+
+    from app.routes.auth_routes import auth_bp
+    app.register_blueprint(auth_bp)
 
     from app.routes.producto_routes import producto_bp
     app.register_blueprint(producto_bp)
@@ -50,6 +53,13 @@ def create_app(test_config=None):
 
     from app.routes.riesgo_routes import riesgo_bp
     app.register_blueprint(riesgo_bp)
+
+    @app.before_request
+    def requerir_autenticacion():
+        rutas_publicas = {"auth.login", "static"}
+        if request.endpoint in rutas_publicas or session.get("usuario_id"):
+            return None
+        return redirect(url_for("auth.login", next=request.full_path))
 
     @app.route("/")
     def inicio():
