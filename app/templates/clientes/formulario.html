@@ -7,7 +7,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
 
     <div>
-        <h2 class="mb-1">Nuevo cliente</h2>
+        <h2 class="mb-1">{{ "Editar cliente" if cliente else "Nuevo cliente" }}</h2>
         <p class="text-muted mb-0">
             Registra la información de un cliente.
         </p>
@@ -31,6 +31,21 @@
             <div class="col-12">
                 <h5 class="mb-0">Información básica</h5>
                 <hr>
+            </div>
+
+            <div class="col-md-6">
+
+                {{ form.cedula.label(class="form-label") }}
+
+                {{ form.cedula(
+                    class="form-control" + (" is-invalid" if form.cedula.errors else ""),
+                    placeholder="Número de cédula"
+                ) }}
+
+                {% for error in form.cedula.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+
             </div>
 
             <div class="col-12">

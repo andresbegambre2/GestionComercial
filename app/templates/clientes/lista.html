@@ -31,6 +31,7 @@
             <thead>
                 <tr>
                     <th>Cliente</th>
+                    <th>Cédula</th>
                     <th>Teléfono</th>
                     <th>Municipio</th>
                     <th>Dirección</th>
@@ -43,7 +44,8 @@
                 {% for cliente in clientes %}
 
                 <tr>
-                    <td><strong>{{ cliente.nombre }}</strong></td>
+                    <td><a class="fw-semibold text-decoration-none" href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}">{{ cliente.nombre }}</a></td>
+                    <td>{{ cliente.cedula }}</td>
                     <td>{{ cliente.telefono or "Sin teléfono" }}</td>
                     <td>{{ cliente.municipio or "Sin municipio" }}</td>
                     <td>{{ cliente.direccion or "Sin dirección" }}</td>

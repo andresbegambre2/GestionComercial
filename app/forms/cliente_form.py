@@ -1,9 +1,18 @@
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, StringField, SubmitField, TextAreaField
-from wtforms.validators import DataRequired, Length, Optional
+from wtforms.validators import DataRequired, Length, Optional, Regexp
 
 
 class ClienteForm(FlaskForm):
+
+    cedula = StringField(
+        "Cédula",
+        validators=[
+            DataRequired(),
+            Length(max=20),
+            Regexp(r"^\d+$", message="La cédula debe contener únicamente números.")
+        ]
+    )
 
     nombre = StringField(
         "Nombre",

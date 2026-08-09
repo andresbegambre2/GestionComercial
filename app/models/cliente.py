@@ -6,6 +6,12 @@ class Cliente(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
 
+    cedula = db.Column(
+        db.String(20),
+        nullable=False,
+        unique=True
+    )
+
     nombre = db.Column(
         db.String(150),
         nullable=False
