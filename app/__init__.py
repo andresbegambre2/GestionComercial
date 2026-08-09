@@ -41,6 +41,9 @@ def create_app():
     from app.routes.credito_routes import credito_bp
     app.register_blueprint(credito_bp)
 
+    from app.routes.reporte_routes import reporte_bp
+    app.register_blueprint(reporte_bp)
+
     @app.route("/")
     def inicio():
         return "GestionComercial funcionando correctamente"
