@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Créditos - Gestión Comercial{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Créditos</h2>
+        <p class="text-muted mb-0">
+            Consulta los saldos y registra abonos de las ventas a crédito.
+        </p>
+    </div>
+
+    <a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark">
+        + Nueva venta a crédito
+    </a>
+</div>
+
+<div class="card p-4">
+    {% if creditos %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Venta</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end">Saldo</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for credito in creditos %}
+                        <tr>
+                            <td class="fw-semibold">{{ credito.numero }}</td>
+                            <td>{{ credito.fecha.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ credito.cliente.nombre }}</td>
+                            <td class="text-end">${{ "{:,.0f}".format(credito.total) }}</td>
+                            <td class="text-end fw-semibold">${{ "{:,.0f}".format(credito.saldo) }}</td>
+                            <td>
+                                <span class="badge text-bg-{{ 'success' if credito.estado == 'PAGADA' else 'warning' }}">
+                                    {{ credito.estado.title() }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('ventas.detalle', venta_id=credito.id) }}" class="btn btn-outline-dark btn-sm">
+                                    Ver crédito
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <h5>No hay créditos registrados</h5>
+            <p class="text-muted">
+                Las ventas creadas con forma de pago a crédito aparecerán aquí.
+            </p>
+            <a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark">
+                Crear venta a crédito
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
