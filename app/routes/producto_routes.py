@@ -6,6 +6,7 @@ from flask import (
     flash,
     request
 )
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.models.categoria import Categoria
@@ -32,12 +33,19 @@ producto_bp = Blueprint(
 
 @producto_bp.route("/")
 def lista():
-
-    productos = obtener_productos()
+    busqueda = request.args.get("q", "").strip()
+    consulta = Producto.query
+    if busqueda:
+        patron = f"%{busqueda}%"
+        consulta = consulta.filter(
+            or_(Producto.nombre.ilike(patron), Producto.codigo.ilike(patron))
+        )
+    productos = consulta.order_by(Producto.nombre.asc()).all()
 
     return render_template(
         "productos/lista.html",
-        productos=productos
+        productos=productos,
+        busqueda=busqueda
     )
 
 

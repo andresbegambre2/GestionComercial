@@ -1,4 +1,7 @@
+from datetime import datetime
+
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.forms.compra_form import CompraForm
@@ -7,6 +10,7 @@ from app.forms.unidad_compra_form import UnidadCompraForm
 from app.models.producto import Producto
 from app.models.categoria import Categoria
 from app.models.proveedor import Proveedor
+from app.models.compra import Compra
 from app.services.compra_service import (
     crear_compra,
     obtener_compra,
@@ -30,7 +34,20 @@ compra_bp = Blueprint(
 @compra_bp.route("/")
 def lista():
     try:
-        compras = obtener_compras()
+        busqueda = request.args.get("q", "").strip()
+        fecha_desde = _fecha_parametro(request.args.get("fecha_desde", ""))
+        fecha_hasta = _fecha_parametro(request.args.get("fecha_hasta", ""))
+        consulta = Compra.query.join(Proveedor)
+        if busqueda:
+            patron = f"%{busqueda}%"
+            consulta = consulta.filter(
+                or_(Compra.numero.ilike(patron), Proveedor.nombre.ilike(patron))
+            )
+        if fecha_desde:
+            consulta = consulta.filter(Compra.fecha >= fecha_desde)
+        if fecha_hasta:
+            consulta = consulta.filter(Compra.fecha <= fecha_hasta)
+        compras = consulta.order_by(Compra.fecha.desc(), Compra.id.desc()).all()
     except SQLAlchemyError:
         flash(
             "No fue posible cargar las compras. Intenta nuevamente.",
@@ -38,7 +55,11 @@ def lista():
         )
         compras = []
 
-    return render_template("compras/lista.html", compras=compras)
+    return render_template(
+        "compras/lista.html", compras=compras, busqueda=busqueda,
+        fecha_desde=request.args.get("fecha_desde", ""),
+        fecha_hasta=request.args.get("fecha_hasta", "")
+    )
 
 
 @compra_bp.route("/nueva", methods=["GET", "POST"])
@@ -271,3 +292,10 @@ def _obtener_detalles_formulario():
         }
         for indice in range(cantidad_filas)
     ]
+
+
+def _fecha_parametro(valor):
+    try:
+        return datetime.strptime(valor, "%Y-%m-%d").date() if valor else None
+    except ValueError:
+        return None

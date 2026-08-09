@@ -68,3 +68,50 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         self.assertEqual(dias, 4)
         venta.saldo = Decimal("0")
         self.assertEqual(calcular_estado_riesgo(venta, hoy)[0], "PAGADA")
+
+    def test_listados_admiten_busquedas_y_filtros(self):
+        compra = crear_compra(
+            self.proveedor.id, date.today(), None,
+            [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500"}]
+        )
+        compra.unidades[0].numero_serie = "SERIE-001"
+        db.session.commit()
+        venta = crear_venta(
+            self.cliente.id, date.today(), "CREDITO", "100", None,
+            [compra.unidades[0].id], date.today() + timedelta(days=2)
+        )
+        cliente = self.app.test_client()
+        casos = [
+            ("/clientes/?q=Clien", b"Cliente"),
+            ("/clientes/?q=123456", b"Cliente"),
+            ("/productos/?q=TV-40", b"TV 40 pulgadas"),
+            ("/productos/?q=pulgadas", b"TV 40 pulgadas"),
+            ("/unidades/?q=SERIE-001", b"Disponible"),
+            ("/unidades/?estado=VENDIDA", b"Vendida"),
+            (f"/compras/?q={compra.numero}", compra.numero.encode()),
+            ("/compras/?q=Proveedor", b"Proveedor"),
+            (f"/compras/?fecha_desde={date.today().isoformat()}&fecha_hasta={date.today().isoformat()}", compra.numero.encode()),
+            (f"/ventas/?q={venta.numero}", venta.numero.encode()),
+            ("/ventas/?q=Cliente&tipo_pago=CREDITO&estado=PENDIENTE", venta.numero.encode()),
+            ("/creditos/?q=Cliente&estado=PENDIENTE", venta.numero.encode()),
+            ("/riesgos/?q=123456&estado=PROXIMA_A_VENCER", venta.numero.encode()),
+        ]
+        for url, contenido in casos:
+            respuesta = cliente.get(url)
+            self.assertEqual(respuesta.status_code, 200, url)
+            self.assertIn(contenido, respuesta.data, url)
+
+        for url in [
+            "/clientes/", "/productos/", "/unidades/", "/compras/", "/ventas/",
+            "/creditos/", "/riesgos/",
+        ]:
+            self.assertEqual(cliente.get(url).status_code, 200, url)
+
+        for url in [
+            "/clientes/?q=ausente", "/productos/?q=ausente", "/unidades/?q=ausente",
+            "/compras/?q=ausente", "/ventas/?q=ausente", "/creditos/?q=ausente",
+            "/riesgos/?q=ausente",
+        ]:
+            respuesta = cliente.get(url)
+            self.assertEqual(respuesta.status_code, 200, url)
+            self.assertNotIn(venta.numero.encode(), respuesta.data, url)

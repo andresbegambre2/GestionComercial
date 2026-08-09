@@ -18,6 +18,20 @@
 </div>
 
 <div class="card p-4">
+    <form method="get" class="row g-2 align-items-end mb-4">
+        <div class="col-12 col-md">
+            <label for="q" class="form-label">Buscar cliente</label>
+            <input id="q" name="q" type="search" class="form-control" value="{{ busqueda }}" placeholder="Nombre o cédula">
+        </div>
+        <div class="col-12 col-md-3">
+            <label for="estado" class="form-label">Estado</label>
+            <select id="estado" name="estado" class="form-select"><option value="">Todos</option><option value="PENDIENTE" {{ 'selected' if estado == 'PENDIENTE' }}>Pendiente</option><option value="PAGADA" {{ 'selected' if estado == 'PAGADA' }}>Pagada</option></select>
+        </div>
+        <div class="col-12 col-md-auto d-flex gap-2">
+            <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a href="{{ url_for('creditos.lista') }}" class="btn btn-outline-dark">Limpiar</a>
+        </div>
+    </form>
     {% if creditos %}
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">

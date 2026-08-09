@@ -1,4 +1,6 @@
-from flask import Blueprint, flash, redirect, render_template, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from sqlalchemy import or_
+from app.models.cliente import Cliente
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.forms.cliente_form import ClienteForm
@@ -20,7 +22,17 @@ cliente_bp = Blueprint(
 @cliente_bp.route("/")
 def lista():
     try:
-        clientes = obtener_clientes()
+        busqueda = request.args.get("q", "").strip()
+        consulta = Cliente.query
+        if busqueda:
+            patron = f"%{busqueda}%"
+            consulta = consulta.filter(
+                or_(
+                    Cliente.nombre.ilike(patron),
+                    Cliente.cedula.ilike(patron),
+                )
+            )
+        clientes = consulta.order_by(Cliente.nombre.asc()).all()
     except SQLAlchemyError:
         flash(
             "No fue posible cargar los clientes. Intenta nuevamente.",
@@ -28,7 +40,7 @@ def lista():
         )
         clientes = []
 
-    return render_template("clientes/lista.html", clientes=clientes)
+    return render_template("clientes/lista.html", clientes=clientes, busqueda=busqueda)
 
 
 @cliente_bp.route("/nuevo", methods=["GET", "POST"])

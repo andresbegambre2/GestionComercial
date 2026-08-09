@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for
+from sqlalchemy import or_
 
 from app.models.unidad import Unidad
 from app.models.producto import Producto
@@ -14,15 +15,18 @@ unidad_bp = Blueprint(
 
 @unidad_bp.route("/")
 def lista():
-    unidades = (
-        Unidad.query
-        .order_by(Unidad.id.desc())
-        .all()
-    )
+    busqueda = request.args.get("q", "").strip()
+    estado = request.args.get("estado", "")
+    consulta = Unidad.query
+    if busqueda:
+        consulta = consulta.filter(Unidad.numero_serie.ilike(f"%{busqueda}%"))
+    if estado in {"DISPONIBLE", "VENDIDA"}:
+        consulta = consulta.filter_by(estado=estado)
+    unidades = consulta.order_by(Unidad.id.desc()).all()
 
     return render_template(
         "unidades/lista.html",
-        unidades=unidades
+        unidades=unidades, busqueda=busqueda, estado=estado
     )
 
 

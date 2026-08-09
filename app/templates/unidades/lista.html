@@ -25,6 +25,25 @@
 
 <div class="card p-4">
 
+    <form method="get" class="row g-2 align-items-end mb-4">
+        <div class="col-12 col-md-6">
+            <label for="q" class="form-label">Número de serie</label>
+            <input id="q" name="q" type="search" class="form-control" value="{{ busqueda }}" placeholder="Buscar por serie">
+        </div>
+        <div class="col-12 col-md-3">
+            <label for="estado" class="form-label">Estado</label>
+            <select id="estado" name="estado" class="form-select">
+                <option value="">Todos</option>
+                <option value="DISPONIBLE" {{ 'selected' if estado == 'DISPONIBLE' }}>Disponible</option>
+                <option value="VENDIDA" {{ 'selected' if estado == 'VENDIDA' }}>Vendida</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-auto d-flex gap-2">
+            <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            <a href="{{ url_for('unidades.lista') }}" class="btn btn-outline-dark">Limpiar</a>
+        </div>
+    </form>
+
     {% if unidades %}
 
     <div class="table-responsive">
@@ -103,7 +122,7 @@
 
     <div class="text-center py-5">
 
-        <h5>No hay unidades registradas</h5>
+        <h5>{{ 'No se encontraron unidades' if busqueda or estado else 'No hay unidades registradas' }}</h5>
 
         <p class="text-muted">
             Registra una unidad física para comenzar a controlar el inventario.

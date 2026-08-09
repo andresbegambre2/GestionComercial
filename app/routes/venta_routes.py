@@ -1,5 +1,6 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import or_
 
 from app.forms.venta_form import PagoVentaForm, VentaForm
 from app.models.cliente import Cliente
@@ -12,7 +13,17 @@ venta_bp = Blueprint("ventas", __name__, url_prefix="/ventas")
 
 @venta_bp.route("/")
 def lista():
-    return render_template("ventas/lista.html", ventas=obtener_ventas())
+    busqueda = request.args.get("q", "").strip()
+    tipo_pago = request.args.get("tipo_pago", "")
+    estado = request.args.get("estado", "")
+    from app.models.venta import Venta
+    consulta = Venta.query.join(Cliente)
+    if busqueda:
+        patron = f"%{busqueda}%"
+        consulta = consulta.filter(or_(Venta.numero.ilike(patron), Cliente.nombre.ilike(patron)))
+    if tipo_pago in {"CONTADO", "CREDITO"}: consulta = consulta.filter(Venta.tipo_pago == tipo_pago)
+    if estado in {"PENDIENTE", "PAGADA"}: consulta = consulta.filter(Venta.estado == estado)
+    return render_template("ventas/lista.html", ventas=consulta.order_by(Venta.fecha.desc(), Venta.id.desc()).all(), busqueda=busqueda, tipo_pago=tipo_pago, estado=estado)
 
 
 @venta_bp.route("/nueva", methods=["GET", "POST"])
