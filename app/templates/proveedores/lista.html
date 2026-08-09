@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Proveedores - Gestión Comercial{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="mb-1">Proveedores</h2>
+        <p class="text-muted mb-0">
+            Administra los proveedores de tu negocio.
+        </p>
+    </div>
+
+    <a
+        href="{{ url_for('proveedores.nuevo') }}"
+        class="btn btn-dark"
+    >
+        + Nuevo proveedor
+    </a>
+
+</div>
+
+
+<div class="card p-4">
+
+    {% if proveedores %}
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+                <tr>
+                    <th>Proveedor</th>
+                    <th>Teléfono</th>
+                    <th>Municipio</th>
+                    <th>Dirección</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for proveedor in proveedores %}
+
+                <tr>
+                    <td>
+                        <strong>{{ proveedor.nombre }}</strong>
+                    </td>
+
+                    <td>{{ proveedor.telefono or "Sin teléfono" }}</td>
+
+                    <td>{{ proveedor.municipio or "Sin municipio" }}</td>
+
+                    <td>{{ proveedor.direccion or "Sin dirección" }}</td>
+
+                    <td>
+                        {% if proveedor.activo %}
+                            <span class="badge text-bg-success">Activo</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Inactivo</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="text-center py-5">
+
+        <h5>No hay proveedores registrados</h5>
+
+        <p class="text-muted">
+            Registra el primer proveedor para comenzar a gestionar las compras.
+        </p>
+
+        <a
+            href="{{ url_for('proveedores.nuevo') }}"
+            class="btn btn-dark"
+        >
+            Crear primer proveedor
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
