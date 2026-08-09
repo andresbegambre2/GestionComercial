@@ -106,6 +106,10 @@
                 + Agregar producto
             </button>
 
+            <button type="button" id="crear-producto" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#producto-modal">
+                + Crear producto
+            </button>
+
         </div>
 
         <div class="table-responsive">
@@ -222,6 +226,36 @@
 
 </form>
 
+<div class="modal fade" id="producto-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="producto-rapido-form" method="POST" action="{{ url_for('compras.crear_producto_rapido') }}">
+                {{ producto_form.hidden_tag() }}
+                <div class="modal-header">
+                    <h5 class="modal-title">Crear producto para esta compra</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="producto-rapido-error" class="alert alert-danger d-none"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">{{ producto_form.codigo.label(class="form-label") }}{{ producto_form.codigo(class="form-control") }}</div>
+                        <div class="col-md-6">{{ producto_form.nombre.label(class="form-label") }}{{ producto_form.nombre(class="form-control") }}</div>
+                        <div class="col-md-6">{{ producto_form.categoria_id.label(class="form-label") }}{{ producto_form.categoria_id(class="form-select") }}</div>
+                        <div class="col-md-6">{{ producto_form.costo.label(class="form-label") }}{{ producto_form.costo(class="form-control") }}</div>
+                        <div class="col-md-6">{{ producto_form.precio_contado.label(class="form-label") }}{{ producto_form.precio_contado(class="form-control") }}</div>
+                        <div class="col-md-6">{{ producto_form.precio_credito.label(class="form-label") }}{{ producto_form.precio_credito(class="form-control") }}</div>
+                        <div class="col-12">{{ producto_form.descripcion.label(class="form-label") }}{{ producto_form.descripcion(class="form-control", rows="3") }}</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    {{ producto_form.submit(class="btn btn-dark") }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 
 <template id="detalle-template">
     <tr class="detalle-row">
@@ -252,6 +286,8 @@
 <script>
     const detallesCompra = document.getElementById("detalles-compra");
     const totalCompra = document.getElementById("total-compra");
+    let filaActiva = detallesCompra.querySelector(".detalle-row");
+    const productosRapidos = [];
 
     function formatearMoneda(valor) {
         return "$" + valor.toLocaleString("es-CO", {
@@ -284,7 +320,21 @@
         const producto = fila.querySelector(".producto-select");
         const costo = fila.querySelector(".costo-input");
 
+        productosRapidos.forEach((productoRapido) => {
+            if (!producto.querySelector(`option[value="${productoRapido.id}"]`)) {
+                const opcion = new Option(
+                    `${productoRapido.codigo} - ${productoRapido.nombre}`,
+                    productoRapido.id,
+                    false,
+                    false
+                );
+                opcion.dataset.costo = productoRapido.costo;
+                producto.add(opcion);
+            }
+        });
+
         producto.addEventListener("change", () => {
+            filaActiva = fila;
             const opcion = producto.options[producto.selectedIndex];
 
             if (!costo.value && opcion.dataset.costo) {
@@ -312,6 +362,50 @@
 
         detallesCompra.appendChild(contenido);
         configurarFila(detallesCompra.lastElementChild);
+        filaActiva = detallesCompra.lastElementChild;
+    });
+
+    document.getElementById("crear-producto").addEventListener("click", () => {
+        filaActiva = filaActiva || detallesCompra.querySelector(".detalle-row");
+    });
+
+    document.getElementById("producto-rapido-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const formulario = event.currentTarget;
+        const mensajeError = document.getElementById("producto-rapido-error");
+        mensajeError.classList.add("d-none");
+
+        const respuesta = await fetch(formulario.action, {
+            method: "POST",
+            body: new FormData(formulario)
+        });
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            mensajeError.textContent = datos.error || Object.values(datos.errores || {}).flat().join(" ");
+            mensajeError.classList.remove("d-none");
+            return;
+        }
+
+        productosRapidos.push(datos);
+
+        detallesCompra.querySelectorAll(".producto-select").forEach((select) => {
+            const opcion = new Option(
+                `${datos.codigo} - ${datos.nombre}`,
+                datos.id,
+                false,
+                false
+            );
+            opcion.dataset.costo = datos.costo;
+            select.add(opcion);
+        });
+
+        const fila = filaActiva || detallesCompra.querySelector(".detalle-row");
+        const select = fila.querySelector(".producto-select");
+        select.value = String(datos.id);
+        select.dispatchEvent(new Event("change"));
+        bootstrap.Modal.getInstance(document.getElementById("producto-modal")).hide();
+        formulario.reset();
     });
 
     calcularTotal();

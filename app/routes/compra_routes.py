@@ -1,15 +1,18 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.forms.compra_form import CompraForm
+from app.forms.producto_compra_form import ProductoCompraForm
 from app.forms.unidad_compra_form import UnidadCompraForm
 from app.models.producto import Producto
+from app.models.categoria import Categoria
 from app.models.proveedor import Proveedor
 from app.services.compra_service import (
     crear_compra,
     obtener_compra,
     obtener_compras
 )
+from app.services.producto_service import crear_producto
 from app.services.unidad_service import (
     obtener_detalle_compra,
     obtener_resumen_unidades_compra,
@@ -41,6 +44,7 @@ def lista():
 @compra_bp.route("/nueva", methods=["GET", "POST"])
 def nueva():
     form = CompraForm()
+    producto_form = ProductoCompraForm()
 
     try:
         proveedores = _obtener_proveedores_activos()
@@ -56,6 +60,7 @@ def nueva():
         (proveedor.id, proveedor.nombre)
         for proveedor in proveedores
     ]
+    producto_form.categoria_id.choices = _obtener_categorias()
 
     detalles = _obtener_detalles_formulario()
 
@@ -81,9 +86,43 @@ def nueva():
     return render_template(
         "compras/formulario.html",
         form=form,
+        producto_form=producto_form,
         productos=productos,
         detalles=detalles
     )
+
+
+@compra_bp.route("/productos/nuevo", methods=["POST"])
+def crear_producto_rapido():
+    form = ProductoCompraForm()
+    form.categoria_id.choices = _obtener_categorias()
+
+    if not form.validate_on_submit():
+        return jsonify({"errores": form.errors}), 400
+
+    try:
+        producto = crear_producto(
+            codigo=form.codigo.data,
+            nombre=form.nombre.data,
+            descripcion=form.descripcion.data or None,
+            categoria_id=form.categoria_id.data,
+            costo=form.costo.data,
+            precio_contado=form.precio_contado.data,
+            precio_credito=form.precio_credito.data
+        )
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except IntegrityError:
+        return jsonify({"error": "Ya existe un producto con este código."}), 400
+    except SQLAlchemyError:
+        return jsonify({"error": "No fue posible crear el producto. Intenta nuevamente."}), 500
+
+    return jsonify({
+        "id": producto.id,
+        "codigo": producto.codigo,
+        "nombre": producto.nombre,
+        "costo": str(producto.costo)
+    }), 201
 
 
 @compra_bp.route("/<int:compra_id>")
@@ -199,6 +238,13 @@ def _obtener_productos_activos():
         .order_by(Producto.nombre.asc())
         .all()
     )
+
+
+def _obtener_categorias():
+    return [
+        (categoria.id, categoria.nombre)
+        for categoria in Categoria.query.order_by(Categoria.nombre.asc()).all()
+    ]
 
 
 def _obtener_detalles_formulario():
