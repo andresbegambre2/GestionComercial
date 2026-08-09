@@ -5,3 +5,6 @@ from app.models.proveedor import Proveedor
 from app.models.compra import Compra
 from app.models.detalle_compra import DetalleCompra
 from app.models.cliente import Cliente
+from app.models.venta import Venta
+from app.models.detalle_venta import DetalleVenta
+from app.models.pago_venta import PagoVenta

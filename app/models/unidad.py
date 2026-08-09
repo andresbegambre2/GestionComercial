@@ -54,3 +54,9 @@ class Unidad(db.Model):
         "Compra",
         back_populates="unidades"
     )
+
+    detalle_venta = db.relationship(
+        "DetalleVenta",
+        back_populates="unidad",
+        uselist=False
+    )

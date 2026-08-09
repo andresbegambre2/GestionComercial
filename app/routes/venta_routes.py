@@ -1,0 +1,62 @@
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.forms.venta_form import PagoVentaForm, VentaForm
+from app.models.cliente import Cliente
+from app.models.unidad import Unidad
+from app.services.venta_service import crear_venta, obtener_venta, obtener_ventas, registrar_pago
+
+
+venta_bp = Blueprint("ventas", __name__, url_prefix="/ventas")
+
+
+@venta_bp.route("/")
+def lista():
+    return render_template("ventas/lista.html", ventas=obtener_ventas())
+
+
+@venta_bp.route("/nueva", methods=["GET", "POST"])
+def nueva():
+    form = VentaForm()
+    clientes = Cliente.query.filter_by(activo=True).order_by(Cliente.nombre.asc()).all()
+    form.cliente_id.choices = [(0, "Selecciona un cliente")] + [(cliente.id, cliente.nombre) for cliente in clientes]
+    unidades = Unidad.query.filter_by(estado="DISPONIBLE").order_by(Unidad.codigo.asc()).all()
+    unidad_ids = request.form.getlist("unidad_id[]")
+    if form.validate_on_submit():
+        try:
+            venta = crear_venta(form.cliente_id.data, form.fecha.data, form.tipo_pago.data, form.abono_inicial.data, form.observaciones.data, unidad_ids)
+        except ValueError as error:
+            flash(str(error), "danger")
+        except SQLAlchemyError:
+            flash("No fue posible guardar la venta. Intenta nuevamente.", "danger")
+        else:
+            flash("Venta registrada correctamente.", "success")
+            return redirect(url_for("ventas.detalle", venta_id=venta.id))
+    return render_template("ventas/formulario.html", form=form, unidades=unidades, unidad_ids=unidad_ids)
+
+
+@venta_bp.route("/<int:venta_id>")
+def detalle(venta_id):
+    venta = obtener_venta(venta_id)
+    if venta is None:
+        return "Venta no encontrada", 404
+    return render_template("ventas/detalle.html", venta=venta)
+
+
+@venta_bp.route("/<int:venta_id>/pagos/nuevo", methods=["GET", "POST"])
+def nuevo_pago(venta_id):
+    venta = obtener_venta(venta_id)
+    if venta is None:
+        return "Venta no encontrada", 404
+    form = PagoVentaForm()
+    if form.validate_on_submit():
+        try:
+            registrar_pago(venta.id, form.fecha.data, form.valor.data, form.observaciones.data)
+        except ValueError as error:
+            flash(str(error), "danger")
+        except SQLAlchemyError:
+            flash("No fue posible registrar el abono. Intenta nuevamente.", "danger")
+        else:
+            flash("Abono registrado correctamente.", "success")
+            return redirect(url_for("ventas.detalle", venta_id=venta.id))
+    return render_template("ventas/pago_formulario.html", form=form, venta=venta)

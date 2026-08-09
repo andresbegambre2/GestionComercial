@@ -1,0 +1,21 @@
+from datetime import date
+
+from flask_wtf import FlaskForm
+from wtforms import DateField, DecimalField, SelectField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, InputRequired, NumberRange, Optional
+
+
+class VentaForm(FlaskForm):
+    cliente_id = SelectField("Cliente", coerce=int, validators=[DataRequired()])
+    fecha = DateField("Fecha de venta", default=date.today, format="%Y-%m-%d", validators=[DataRequired()])
+    tipo_pago = SelectField("Forma de pago", choices=[("CONTADO", "Contado"), ("CREDITO", "Crédito")], validators=[DataRequired()])
+    abono_inicial = DecimalField("Abono inicial", default=0, places=2, validators=[InputRequired(), NumberRange(min=0)])
+    observaciones = TextAreaField("Observaciones", validators=[Optional()])
+    submit = SubmitField("Registrar venta")
+
+
+class PagoVentaForm(FlaskForm):
+    fecha = DateField("Fecha de pago", default=date.today, format="%Y-%m-%d", validators=[DataRequired()])
+    valor = DecimalField("Valor del abono", places=2, validators=[DataRequired(), NumberRange(min=0.01)])
+    observaciones = TextAreaField("Observaciones", validators=[Optional()])
+    submit = SubmitField("Registrar abono")

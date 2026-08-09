@@ -32,3 +32,8 @@ class Cliente(db.Model):
         default=True,
         nullable=False
     )
+
+    ventas = db.relationship(
+        "Venta",
+        back_populates="cliente"
+    )
