@@ -1,40 +1,60 @@
 # GestionComercial
 
-Sistema administrativo para la gestión de un negocio de muebles y electrodomésticos.
+Sistema web para la gestión de una tienda de muebles y electrodomésticos.
 
-## Descripción
+El proyecto permite llevar el control de clientes, productos, categorías, proveedores y ventas, incluyendo ventas a crédito y registro de abonos.
 
-GestionComercial busca digitalizar la administración de un negocio dedicado a la venta de muebles y electrodomésticos.
+##  Aplicación desplegada
 
-El sistema permitirá gestionar:
+Puedes probar el sistema directamente desde:
 
-- Clientes
-- Proveedores
-- Productos
-- Inventario
-- Compras
-- Ventas
-- Créditos
-- Pagos
-- Reportes
+https://gestioncomercial.onrender.com
 
-## Tecnologías
+## ¿Qué permite hacer?
+
+- Gestionar clientes.
+- Registrar proveedores.
+- Crear y administrar categorías.
+- Registrar productos y sus unidades.
+- Manejar números de serie de los productos.
+- Registrar ventas de contado y crédito.
+- Registrar abonos de las ventas a crédito.
+- Consultar el saldo pendiente de cada venta.
+- Cambiar automáticamente el estado de una venta a `PAGADA` cuando se termina de pagar.
+- Consultar las ventas y filtrarlas por estado y tipo de pago.
+- Manejar usuarios e inicio de sesión.
+
+## Tecnologías utilizadas
 
 - Python
 - Flask
-- MySQL
-- SQLAlchemy
-- Bootstrap
+- Flask-SQLAlchemy
+- Flask-Migrate
+- Flask-WTF
+- PostgreSQL
+- MySQL (desarrollo local)
 - HTML
 - CSS
-- JavaScript
-- Git
-- GitHub
+- Bootstrap
+- Git y GitHub
+- Render
 
-## Estado del proyecto
+## Estructura principal
 
-En desarrollo.
-
-## Administrador inicial
-
-Antes del primer inicio de sesión, configura `ADMIN_PASSWORD` en el entorno y ejecuta las migraciones. La aplicación creará el usuario `admin` (o el valor de `ADMIN_USERNAME`) con la contraseña almacenada mediante hash. En producción configura también `SESSION_COOKIE_SECURE=true` y una `SECRET_KEY` aleatoria.
+```text
+GestionComercial/
+│
+├── app/
+│   ├── models/          # Modelos de la base de datos
+│   ├── routes/          # Rutas de la aplicación
+│   ├── services/        # Lógica principal del sistema
+│   ├── forms/           # Formularios
+│   ├── templates/       # Plantillas HTML
+│   └── __init__.py
+│
+├── migrations/          # Migraciones de la base de datos
+├── tests/               # Pruebas
+├── config.py            # Configuración
+├── run.py               # Punto de entrada
+├── requirements.txt     # Dependencias
+└── README.md
