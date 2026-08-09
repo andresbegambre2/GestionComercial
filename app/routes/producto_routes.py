@@ -6,12 +6,15 @@ from flask import (
     flash,
     request
 )
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.models.categoria import Categoria
 from app.models.producto import Producto
 
 from app.services.producto_service import (
     crear_producto,
+    actualizar_producto,
+    obtener_producto,
     obtener_productos
 )
 
@@ -92,9 +95,38 @@ def detalle(producto_id):
     )
 
 
+@producto_bp.route("/<int:producto_id>/editar", methods=["GET", "POST"])
+def editar(producto_id):
+    producto = obtener_producto(producto_id)
+    if producto is None:
+        return "Producto no encontrado", 404
+
+    form = ProductoForm(obj=producto)
+    categorias = Categoria.query.order_by(Categoria.nombre.asc()).all()
+    form.categoria_id.choices = [(categoria.id, categoria.nombre) for categoria in categorias]
+
+    if form.validate_on_submit():
+        try:
+            actualizar_producto(
+                producto, form.codigo.data, form.nombre.data, form.descripcion.data,
+                form.categoria_id.data, form.costo.data, form.precio_contado.data,
+                form.precio_credito.data, form.activo.data
+            )
+        except ValueError as error:
+            flash(str(error), "danger")
+        except (IntegrityError, SQLAlchemyError):
+            flash("No fue posible actualizar el producto. Intenta nuevamente.", "danger")
+        else:
+            flash("Producto actualizado correctamente.", "success")
+            return redirect(url_for("productos.detalle", producto_id=producto.id))
+
+    return render_template("productos/formulario.html", form=form, producto=producto)
+
+
 @producto_bp.route(
     "/<int:producto_id>/unidades/nueva",
     methods=["GET", "POST"]
+
 )
 def nueva_unidad(producto_id):
 

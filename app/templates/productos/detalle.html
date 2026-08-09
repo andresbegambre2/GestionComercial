@@ -23,12 +23,10 @@
             </span>
         </div>
 
-        <a
-            href="{{ url_for('productos.lista') }}"
-            class="btn btn-outline-secondary"
-        >
-            ← Volver a productos
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('productos.editar', producto_id=producto.id) }}" class="btn btn-dark">Editar</a>
+            <a href="{{ url_for('productos.lista') }}" class="btn btn-outline-secondary">← Volver a productos</a>
+        </div>
 
     </div>
 

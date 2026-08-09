@@ -55,9 +55,7 @@
                         </span>
                     </td>
 
-                    <td>
-                        {{ producto.nombre }}
-                    </td>
+                    <td><a class="fw-semibold text-decoration-none" href="{{ url_for('productos.detalle', producto_id=producto.id) }}">{{ producto.nombre }}</a></td>
 
                     <td>
                         {{ producto.categoria.nombre }}

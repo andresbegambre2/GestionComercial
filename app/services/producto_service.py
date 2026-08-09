@@ -67,7 +67,8 @@ def actualizar_producto(
     categoria_id,
     costo,
     precio_contado,
-    precio_credito
+    precio_credito,
+    activo=True
 ):
     codigo = (codigo or "").strip()
     if not codigo:
@@ -88,6 +89,7 @@ def actualizar_producto(
     producto.costo = costo
     producto.precio_contado = precio_contado
     producto.precio_credito = precio_credito
+    producto.activo = activo
 
     try:
         db.session.commit()
