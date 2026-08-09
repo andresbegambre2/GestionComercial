@@ -20,52 +20,45 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
 
     <style>
 
-        body {
-            background-color: #f5f6f8;
-            color: #212529;
-        }
-
-        .navbar {
-            background-color: #212529;
-        }
-
-        .navbar-brand {
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
-
-        .page-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .card {
-            border: none;
-            border-radius: 14px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-        }
-
-        .btn {
-            border-radius: 8px;
-        }
-
-        .table {
-            vertical-align: middle;
-        }
-
-        .table thead th {
-            font-size: 0.85rem;
-            color: #6c757d;
-            font-weight: 600;
-        }
-
-        .page-title {
-            font-weight: 700;
-        }
+        :root { --gc-primary: #173b63; --gc-primary-dark: #102b49; --gc-success: #198754; --gc-danger: #c0392b; --gc-warning: #b7791f; --gc-info: #2374ab; --gc-surface: #ffffff; --gc-bg: #f4f7fb; --gc-border: #e5eaf1; --gc-muted: #64748b; }
+        body { background: var(--gc-bg); color: #1e293b; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+        .navbar { background: linear-gradient(120deg, var(--gc-primary-dark), var(--gc-primary)); box-shadow: 0 2px 12px rgba(15, 41, 70, .18); }
+        .navbar-brand { font-weight: 750; letter-spacing: .2px; }
+        .brand-mark { display: inline-grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: rgba(255,255,255,.16); }
+        .nav-link { color: rgba(255,255,255,.78) !important; border-radius: 8px; font-size: .9rem; padding: .52rem .7rem !important; }
+        .nav-link:hover, .nav-link.active { color: #fff !important; background: rgba(255,255,255,.16); }
+        .page-container { max-width: 1240px; margin: 32px auto 48px; padding: 0 20px; }
+        .card { border: 1px solid var(--gc-border); border-radius: 14px; box-shadow: 0 3px 14px rgba(15, 23, 42, .045); }
+        .card:hover { box-shadow: 0 7px 22px rgba(15, 23, 42, .07); }
+        .btn { border-radius: 8px; font-weight: 600; }
+        .btn-dark { background: var(--gc-primary); border-color: var(--gc-primary); }
+        .btn-dark:hover { background: var(--gc-primary-dark); border-color: var(--gc-primary-dark); }
+        .btn-success { background: var(--gc-success); border-color: var(--gc-success); }
+        .btn-outline-dark { color: var(--gc-primary); border-color: #b9c9dc; }
+        .btn-outline-dark:hover { background: var(--gc-primary); border-color: var(--gc-primary); }
+        .table { vertical-align: middle; --bs-table-hover-bg: #f1f6fb; }
+        .table thead th { background: #f8fafc; color: var(--gc-muted); font-size: .75rem; letter-spacing: .045em; font-weight: 700; text-transform: uppercase; border-bottom-width: 1px; padding: .85rem .75rem; }
+        .table tbody td { border-color: #edf1f5; padding: .85rem .75rem; }
+        .badge { font-weight: 650; letter-spacing: .02em; padding: .45em .62em; }
+        .text-bg-warning { background: #f4c56a !important; color: #573b06 !important; }
+        .text-bg-secondary { background: #64748b !important; }
+        .form-control, .form-select { border-color: #cfd8e3; border-radius: 8px; padding: .6rem .75rem; }
+        .form-control:focus, .form-select:focus { border-color: #6d9ac5; box-shadow: 0 0 0 .2rem rgba(35,116,171,.13); }
+        .form-label { font-weight: 650; color: #334155; margin-bottom: .4rem; }
+        .alert { border: 0; border-radius: 10px; }
+        .page-title { font-weight: 750; color: #163b63; }
+        .stat-card { position: relative; overflow: hidden; }
+        .stat-icon { width: 46px; height: 46px; display: inline-grid; place-items: center; border-radius: 12px; font-size: 1.3rem; }
+        .stat-primary { color: var(--gc-primary); background: #e7f0f9; } .stat-success { color: var(--gc-success); background: #e7f6ee; } .stat-warning { color: var(--gc-warning); background: #fff4dc; } .stat-info { color: var(--gc-info); background: #e6f3fa; }
+        .section-kicker { color: var(--gc-muted); font-size: .74rem; font-weight: 750; letter-spacing: .07em; }
+        @media (max-width: 991.98px) { .page-container { margin-top: 24px; } .navbar-nav { padding: .75rem 0; } }
 
     </style>
 
@@ -77,63 +70,64 @@
 
     <!-- NAVBAR -->
 
-    <nav class="navbar navbar-dark">
+    <nav class="navbar navbar-dark navbar-expand-lg">
 
         <div class="container">
 
-            <a
-                class="navbar-brand"
-                href="{{ url_for('inicio') }}"
-            >
-                Gestión Comercial
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('inicio') }}">
+                <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span><span>Gestión Comercial</span>
             </a>
 
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
 
-            <div class="d-flex gap-2">
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+            <div class="navbar-nav ms-lg-auto gap-lg-1">
+
+                <a href="{{ url_for('inicio') }}" class="nav-link {% if request.endpoint == 'inicio' %}active{% endif %}"><i class="bi bi-house me-1"></i>Inicio</a>
 
                 <a
                     href="{{ url_for('productos.lista') }}"
-                    class="btn btn-outline-light btn-sm"
+                    class="nav-link {% if request.endpoint and request.endpoint.startswith('productos.') %}active{% endif %}"
                 >
-                    Productos
+                    <i class="bi bi-box-seam me-1"></i>Productos
                 </a>
 
-                <a href="{{ url_for('unidades.lista') }}" class="btn btn-outline-light btn-sm">
-                    Inventario
+                <a href="{{ url_for('unidades.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('unidades.') %}active{% endif %}">
+                    <i class="bi bi-boxes me-1"></i>Inventario
                 </a>
 
                 <a
                     href="{{ url_for('categorias.lista') }}"
-                    class="btn btn-outline-light btn-sm"
+                    class="nav-link {% if request.endpoint and request.endpoint.startswith('categorias.') %}active{% endif %}"
                 >
-                    Categorías
+                    <i class="bi bi-tags me-1"></i>Categorías
                 </a>
 
-                <a href="{{ url_for('proveedores.lista') }}" class="btn btn-outline-light btn-sm">
-                    Proveedores
+                <a href="{{ url_for('proveedores.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('proveedores.') %}active{% endif %}">
+                    <i class="bi bi-truck me-1"></i>Proveedores
                 </a>
 
-                <a href="{{ url_for('compras.lista') }}" class="btn btn-outline-light btn-sm">
-                    Compras
+                <a href="{{ url_for('compras.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('compras.') %}active{% endif %}">
+                    <i class="bi bi-cart3 me-1"></i>Compras
                 </a>
 
-                <a href="{{ url_for('clientes.lista') }}" class="btn btn-outline-light btn-sm">
-                    Clientes
+                <a href="{{ url_for('clientes.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('clientes.') %}active{% endif %}">
+                    <i class="bi bi-people me-1"></i>Clientes
                 </a>
 
-                <a href="{{ url_for('ventas.lista') }}" class="btn btn-outline-light btn-sm">
-                    Ventas
+                <a href="{{ url_for('ventas.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('ventas.') %}active{% endif %}">
+                    <i class="bi bi-cash-stack me-1"></i>Ventas
                 </a>
 
-                <a href="{{ url_for('creditos.lista') }}" class="btn btn-outline-light btn-sm">
-                    Créditos
+                <a href="{{ url_for('creditos.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('creditos.') %}active{% endif %}">
+                    <i class="bi bi-credit-card me-1"></i>Créditos
                 </a>
 
-                <a href="{{ url_for('reportes.resumen') }}" class="btn btn-outline-light btn-sm">
-                    Reportes
+                <a href="{{ url_for('reportes.resumen') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('reportes.') %}active{% endif %}">
+                    <i class="bi bi-bar-chart-line me-1"></i>Reportes
                 </a>
 
-            </div>
+            </div></div>
 
         </div>
 
