@@ -1,7 +1,8 @@
-from flask import Flask
+from flask import Flask, flash, render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 db = SQLAlchemy()
 migrate = Migrate()
@@ -49,7 +50,22 @@ def create_app(test_config=None):
 
     @app.route("/")
     def inicio():
-        return "GestionComercial funcionando correctamente"
+        from app.services.reporte_service import obtener_resumen_operativo
+
+        try:
+            resumen = obtener_resumen_operativo()
+        except SQLAlchemyError:
+            flash("No fue posible cargar el resumen operativo.", "danger")
+            resumen = {
+                "clientes_activos": 0,
+                "unidades_disponibles": 0,
+                "ventas_registradas": 0,
+                "ventas_totales": 0,
+                "saldo_creditos": 0,
+                "ultimas_ventas": [],
+            }
+
+        return render_template("inicio.html", resumen=resumen)
 
     @app.route("/test-db")
     def test_db():

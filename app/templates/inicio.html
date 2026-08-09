@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Gestión Comercial{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title h2 mb-1">Panel operativo</h1>
+        <p class="text-muted mb-0">Resumen del negocio y accesos a las tareas del día.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('compras.nueva') }}" class="btn btn-outline-dark">Nueva compra</a>
+        <a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark">Nueva venta</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3"><div class="card p-4 h-100"><div class="text-muted small">UNIDADES DISPONIBLES</div><div class="fs-2 fw-bold">{{ resumen.unidades_disponibles }}</div><a class="small text-decoration-none mt-2" href="{{ url_for('unidades.lista') }}">Ver inventario</a></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card p-4 h-100"><div class="text-muted small">CLIENTES ACTIVOS</div><div class="fs-2 fw-bold">{{ resumen.clientes_activos }}</div><a class="small text-decoration-none mt-2" href="{{ url_for('clientes.lista') }}">Ver clientes</a></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card p-4 h-100"><div class="text-muted small">VENTAS REGISTRADAS</div><div class="fs-2 fw-bold">{{ resumen.ventas_registradas }}</div><div class="small text-muted mt-2">${{ "{:,.0f}".format(resumen.ventas_totales) }} acumulado</div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card p-4 h-100"><div class="text-muted small">SALDO EN CRÉDITOS</div><div class="fs-2 fw-bold">${{ "{:,.0f}".format(resumen.saldo_creditos) }}</div><a class="small text-decoration-none mt-2" href="{{ url_for('creditos.lista') }}">Gestionar créditos</a></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8"><div class="card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Últimas ventas</h5><a href="{{ url_for('ventas.lista') }}" class="btn btn-outline-dark btn-sm">Ver todas</a></div>
+        {% if resumen.ultimas_ventas %}
+        <div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Venta</th><th>Fecha</th><th>Cliente</th><th class="text-end">Total</th></tr></thead><tbody>{% for venta in resumen.ultimas_ventas %}<tr><td><a class="fw-semibold text-decoration-none" href="{{ url_for('ventas.detalle', venta_id=venta.id) }}">{{ venta.numero }}</a></td><td>{{ venta.fecha.strftime('%d/%m/%Y') }}</td><td>{{ venta.cliente.nombre }}</td><td class="text-end">${{ "{:,.0f}".format(venta.total) }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<p class="text-muted mb-0">Aún no hay ventas registradas.</p>{% endif %}
+    </div></div>
+    <div class="col-lg-4"><div class="card p-4 h-100"><h5>Flujo de trabajo</h5><p class="text-muted small">Registra compras, ingresa cada unidad física y luego selecciónala al crear una venta.</p><div class="d-grid gap-2"><a class="btn btn-outline-dark" href="{{ url_for('compras.lista') }}">Compras e ingreso</a><a class="btn btn-outline-dark" href="{{ url_for('productos.lista') }}">Productos</a><a class="btn btn-outline-dark" href="{{ url_for('reportes.resumen') }}">Reportes</a></div></div></div>
+</div>
+{% endblock %}
