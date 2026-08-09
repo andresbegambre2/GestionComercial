@@ -15,7 +15,7 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
 
-    from app.models import Categoria, Producto, Unidad, Proveedor
+    from app.models import Categoria, Cliente, Producto, Unidad, Proveedor
 
     from app.routes.producto_routes import producto_bp
     app.register_blueprint(producto_bp)
@@ -31,6 +31,9 @@ def create_app():
 
     from app.routes.compra_routes import compra_bp
     app.register_blueprint(compra_bp)
+
+    from app.routes.cliente_routes import cliente_bp
+    app.register_blueprint(cliente_bp)
 
     @app.route("/")
     def inicio():
