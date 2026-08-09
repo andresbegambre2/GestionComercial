@@ -10,22 +10,23 @@ def generar_codigo_unidad():
     )
 
     if ultima_unidad is None:
-        siguiente_numero = 1
+        siguiente = 1
     else:
-        siguiente_numero = ultima_unidad.id + 1
+        siguiente = ultima_unidad.id + 1
 
-    return f"UNI-{siguiente_numero:06d}"
+    return f"UNI-{siguiente:06d}"
 
 
 def crear_unidad(producto_id, numero_serie=None):
-    codigo = generar_codigo_unidad()
 
     unidad = Unidad(
-        codigo=codigo,
+        codigo=generar_codigo_unidad(),
         numero_serie=numero_serie,
-        producto_id=producto_id
+        producto_id=producto_id,
+        estado="DISPONIBLE"
     )
 
     db.session.add(unidad)
+    db.session.commit()
 
     return unidad

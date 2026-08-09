@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}{{ producto.nombre }} - Gestión Comercial{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <div class="text-muted small mb-1">
+                PRODUCTO
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                {{ producto.nombre }}
+            </h2>
+
+            <span class="badge text-bg-light border">
+                {{ producto.codigo }}
+            </span>
+        </div>
+
+        <a
+            href="{{ url_for('productos.lista') }}"
+            class="btn btn-outline-secondary"
+        >
+            ← Volver a productos
+        </a>
+
+    </div>
+
+
+    <!-- Información principal -->
+    <div class="row g-4 mb-4">
+
+        <!-- Información -->
+        <div class="col-lg-7">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Información del producto
+                    </h5>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small">
+                                Código
+                            </div>
+
+                            <div class="fw-semibold">
+                                {{ producto.codigo }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small">
+                                Categoría
+                            </div>
+
+                            <div class="fw-semibold">
+                                {{ producto.categoria.nombre }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="col-12">
+
+                            <div class="text-muted small">
+                                Descripción
+                            </div>
+
+                            <div>
+                                {{ producto.descripcion or "Este producto no tiene descripción." }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Precios -->
+        <div class="col-lg-5">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Precios
+                    </h5>
+
+                    <div class="mb-3">
+
+                        <div class="text-muted small">
+                            Costo
+                        </div>
+
+                        <div class="fs-5 fw-semibold">
+                            ${{ "{:,.0f}".format(producto.costo) }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="mb-3">
+
+                        <div class="text-muted small">
+                            Precio de contado
+                        </div>
+
+                        <div class="fs-5 fw-bold">
+                            ${{ "{:,.0f}".format(producto.precio_contado) }}
+                        </div>
+
+                    </div>
+
+
+                    <div>
+
+                        <div class="text-muted small">
+                            Precio a crédito
+                        </div>
+
+                        <div class="fs-5 fw-bold">
+                            ${{ "{:,.0f}".format(producto.precio_credito) }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Unidades -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                <div>
+
+                    <h5 class="fw-bold mb-1">
+                        Unidades
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Control de las unidades físicas de este producto.
+                    </p>
+
+                </div>
+
+
+                <a
+                    href="{{ url_for('productos.nueva_unidad', producto_id=producto.id) }}"
+                    class="btn btn-dark"
+                >
+                    + Agregar unidad
+                </a>
+
+            </div>
+
+
+            {% if producto.unidades %}
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Código</th>
+                                <th>Número de serie</th>
+                                <th>Estado</th>
+                                <th>Fecha de ingreso</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for unidad in producto.unidades %}
+
+                                <tr>
+
+                                    <td>
+                                        <span class="fw-semibold">
+                                            {{ unidad.codigo }}
+                                        </span>
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if unidad.numero_serie %}
+
+                                            {{ unidad.numero_serie }}
+
+                                        {% else %}
+
+                                            <span class="text-muted">
+                                                Sin número de serie
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if unidad.estado == "DISPONIBLE" %}
+
+                                            <span class="badge text-bg-success">
+                                                Disponible
+                                            </span>
+
+                                        {% elif unidad.estado == "VENDIDA" %}
+
+                                            <span class="badge text-bg-secondary">
+                                                Vendida
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="badge text-bg-warning">
+                                                {{ unidad.estado }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ unidad.fecha_ingreso.strftime('%d/%m/%Y') }}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="text-center py-5">
+
+                    <div class="fs-1 mb-3">
+                        📦
+                    </div>
+
+                    <h6 class="fw-bold">
+                        No hay unidades registradas
+                    </h6>
+
+                    <p class="text-muted mb-3">
+                        Este producto todavía no tiene unidades físicas.
+                    </p>
+
+                    <a
+                        href="{{ url_for('productos.nueva_unidad', producto_id=producto.id) }}"
+                        class="btn btn-dark"
+                    >
+                        + Agregar primera unidad
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

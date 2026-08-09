@@ -23,6 +23,9 @@ def create_app():
     from app.routes.categoria_routes import categoria_bp
     app.register_blueprint(categoria_bp)
 
+    from app.routes.unidad_routes import unidad_bp
+    app.register_blueprint(unidad_bp)
+
     @app.route("/")
     def inicio():
         return "GestionComercial funcionando correctamente"

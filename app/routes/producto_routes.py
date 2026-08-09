@@ -1,10 +1,22 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
+from flask import (
+    Blueprint,
+    render_template,
+    redirect,
+    url_for,
+    flash,
+    request
+)
 
 from app.models.categoria import Categoria
+from app.models.producto import Producto
+
 from app.services.producto_service import (
     crear_producto,
     obtener_productos
 )
+
+from app.services.unidad_service import crear_unidad
+
 from app.forms.producto_form import ProductoForm
 
 
@@ -17,6 +29,7 @@ producto_bp = Blueprint(
 
 @producto_bp.route("/")
 def lista():
+
     productos = obtener_productos()
 
     return render_template(
@@ -27,9 +40,12 @@ def lista():
 
 @producto_bp.route("/nuevo", methods=["GET", "POST"])
 def nuevo():
+
     form = ProductoForm()
 
-    categorias = Categoria.query.order_by(Categoria.nombre.asc()).all()
+    categorias = Categoria.query.order_by(
+        Categoria.nombre.asc()
+    ).all()
 
     form.categoria_id.choices = [
         (categoria.id, categoria.nombre)
@@ -48,11 +64,68 @@ def nuevo():
             precio_credito=form.precio_credito.data
         )
 
-        flash("Producto creado correctamente.", "success")
+        flash(
+            "Producto creado correctamente.",
+            "success"
+        )
 
-        return redirect(url_for("productos.lista"))
+        return redirect(
+            url_for("productos.lista")
+        )
 
     return render_template(
         "productos/formulario.html",
         form=form
+    )
+
+
+@producto_bp.route("/<int:producto_id>")
+def detalle(producto_id):
+
+    producto = Producto.query.get_or_404(
+        producto_id
+    )
+
+    return render_template(
+        "productos/detalle.html",
+        producto=producto
+    )
+
+
+@producto_bp.route(
+    "/<int:producto_id>/unidades/nueva",
+    methods=["GET", "POST"]
+)
+def nueva_unidad(producto_id):
+
+    producto = Producto.query.get_or_404(
+        producto_id
+    )
+
+    if request.method == "POST":
+
+        numero_serie = request.form.get(
+            "numero_serie"
+        )
+
+        crear_unidad(
+            producto_id=producto.id,
+            numero_serie=numero_serie or None
+        )
+
+        flash(
+            "Unidad agregada correctamente.",
+            "success"
+        )
+
+        return redirect(
+            url_for(
+                "productos.detalle",
+                producto_id=producto.id
+            )
+        )
+
+    return render_template(
+        "productos/nueva_unidad.html",
+        producto=producto
     )
