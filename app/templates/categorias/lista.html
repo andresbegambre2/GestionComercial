@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Categorías - Gestión Comercial{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="mb-1">Categorías</h2>
+        <p class="text-muted mb-0">
+            Administra las categorías de tus productos.
+        </p>
+    </div>
+
+    <a
+        href="{{ url_for('categorias.nueva') }}"
+        class="btn btn-dark"
+    >
+        + Nueva categoría
+    </a>
+
+</div>
+
+
+<div class="card p-4">
+
+    {% if categorias %}
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Productos</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for categoria in categorias %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ categoria.nombre }}</strong>
+                    </td>
+
+                    <td>
+                        {{ categoria.descripcion or "Sin descripción" }}
+                    </td>
+
+                    <td>
+                        {{ categoria.productos|length }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="text-center py-5">
+
+        <h5>No hay categorías registradas</h5>
+
+        <p class="text-muted">
+            Crea la primera categoría para comenzar a registrar productos.
+        </p>
+
+        <a
+            href="{{ url_for('categorias.nueva') }}"
+            class="btn btn-dark"
+        >
+            Crear primera categoría
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

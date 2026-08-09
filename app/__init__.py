@@ -17,6 +17,12 @@ def create_app():
 
     from app.models import Categoria, Producto, Unidad, Proveedor
 
+    from app.routes.producto_routes import producto_bp
+    app.register_blueprint(producto_bp)
+
+    from app.routes.categoria_routes import categoria_bp
+    app.register_blueprint(categoria_bp)
+
     @app.route("/")
     def inicio():
         return "GestionComercial funcionando correctamente"

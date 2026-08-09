@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Gestión Comercial</title>
+</head>
+<body>
+
+    <h1>Productos</h1>
+
+    <a href="{{ url_for('productos.nuevo') }}">
+        Nuevo producto
+    </a>
+
+    <hr>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <p>{{ mensaje }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if productos %}
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Costo</th>
+                    <th>Contado</th>
+                    <th>Crédito</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td>{{ producto.codigo }}</td>
+                    <td>{{ producto.nombre }}</td>
+                    <td>{{ producto.categoria.nombre }}</td>
+                    <td>{{ producto.costo }}</td>
+                    <td>{{ producto.precio_contado }}</td>
+                    <td>{{ producto.precio_credito }}</td>
+                    <td>
+                        {% if producto.activo %}
+                            Activo
+                        {% else %}
+                            Inactivo
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>No hay productos registrados.</p>
+
+    {% endif %}
+
+</body>
+</html>
