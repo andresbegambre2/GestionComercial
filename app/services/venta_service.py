@@ -58,7 +58,7 @@ def crear_venta(cliente_id, fecha, tipo_pago, abono_inicial, observaciones, unid
                 raise ValueError("El abono inicial no puede superar el total de la venta.")
             venta.total = total
             venta.saldo = total - abono
-            venta.estado = "PAGADA" if venta.saldo == 0 else "PENDIENTE"
+            venta.estado = "PAGADA" if venta.saldo <= Decimal("0.00") else "PENDIENTE"
             if abono > 0:
                 venta.pagos.append(PagoVenta(fecha=fecha, valor=abono, observaciones="Abono inicial"))
         db.session.commit()
@@ -81,7 +81,7 @@ def registrar_pago(venta_id, fecha, valor, observaciones=None):
                 raise ValueError("El abono no puede superar el saldo pendiente.")
             venta.pagos.append(PagoVenta(fecha=fecha, valor=abono, observaciones=observaciones or None))
             venta.saldo = (Decimal(venta.saldo) - abono).quantize(Decimal("0.01"))
-            venta.estado = "PAGADA" if venta.saldo == 0 else "PENDIENTE"
+            venta.estado = "PAGADA" if venta.saldo <= Decimal("0.00") else "PENDIENTE"
         db.session.commit()
     except (ValueError, SQLAlchemyError):
         db.session.rollback()

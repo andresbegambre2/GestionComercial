@@ -30,7 +30,10 @@ def lista():
 def nueva():
     form = VentaForm()
     clientes = Cliente.query.filter_by(activo=True).order_by(Cliente.nombre.asc()).all()
-    form.cliente_id.choices = [(0, "Selecciona un cliente")] + [(cliente.id, cliente.nombre) for cliente in clientes]
+    form.cliente_id.choices = [(0, "Selecciona un cliente")] + [
+        (cliente.id, f"{cliente.nombre} - {cliente.cedula}")
+        for cliente in clientes
+    ]
     unidades = Unidad.query.filter_by(estado="DISPONIBLE").order_by(Unidad.codigo.asc()).all()
     unidad_ids = request.form.getlist("unidad_id[]")
     if form.validate_on_submit():

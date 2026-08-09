@@ -49,6 +49,10 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         venta = registrar_pago(venta.id, date.today(), "500.00")
         self.assertEqual(venta.saldo, Decimal("0.00"))
         self.assertEqual(venta.estado, "PAGADA")
+        cliente_web = self._cliente_autenticado()
+        respuesta = cliente_web.get("/creditos/?estado=PAGADA")
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn(venta.numero.encode(), respuesta.data)
 
     def test_no_permite_compra_de_producto_inactivo(self):
         self.producto.activo = False
