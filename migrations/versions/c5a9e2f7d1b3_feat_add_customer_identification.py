@@ -16,7 +16,10 @@ depends_on = None
 
 def upgrade():
     op.add_column("clientes", sa.Column("cedula", sa.String(length=20), nullable=True))
-    op.execute("UPDATE clientes SET cedula = '1060708567' WHERE id = 1")
+    # Las instalaciones anteriores no contaban con cédula. Conservamos sus
+    # registros con un identificador numérico temporal y único para que el
+    # administrador pueda actualizar la cédula real desde la aplicación.
+    op.execute("UPDATE clientes SET cedula = LPAD(CAST(id AS CHAR), 20, '0') WHERE cedula IS NULL")
 
     with op.batch_alter_table("clientes", schema=None) as batch_op:
         batch_op.alter_column("cedula", existing_type=sa.String(length=20), nullable=False)
