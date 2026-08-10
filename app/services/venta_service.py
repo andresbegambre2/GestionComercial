@@ -2,6 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import selectinload
 
 from app import db
 from app.models.cliente import Cliente
@@ -91,6 +92,12 @@ def registrar_pago(venta_id, fecha, valor, observaciones=None):
 
 def obtener_ventas():
     return Venta.query.order_by(Venta.fecha.desc(), Venta.id.desc()).all()
+
+
+def obtener_ventas_recientes(limite=5):
+    return Venta.query.options(selectinload(Venta.cliente)).order_by(
+        Venta.fecha.desc(), Venta.id.desc()
+    ).limit(limite).all()
 
 
 def obtener_venta(venta_id):

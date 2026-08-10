@@ -24,6 +24,9 @@ from app.services.riesgo_service import calcular_estado_riesgo
 from app.services.riesgo_service import obtener_indicadores_riesgo, obtener_riesgos
 from app.services.pagination_service import obtener_pagina
 from app.services.venta_service import crear_venta, registrar_pago
+from app.services.asistente.consultas import ejecutar_consulta
+from app.services.asistente.dto import SolicitudConsulta
+from app.services.asistente import catalogo as catalogo_asistente
 
 
 class FlujosPrincipalesTestCase(unittest.TestCase):
@@ -194,6 +197,100 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         self.assertIn(b"150", creditos.data)
         self.assertEqual(riesgos.status_code, 200)
         self.assertIn(venta.numero.encode(), riesgos.data)
+
+    def test_asistente_consulta_catalogo_y_no_modifica_datos(self):
+        hoy = date.today()
+        cliente_juan = Cliente(cedula="987654", nombre="Juan Perez", activo=True)
+        db.session.add(cliente_juan)
+        db.session.commit()
+        compra = crear_compra(
+            self.proveedor.id, hoy, None,
+            [{"producto_id": self.producto.id, "cantidad": 3, "costo_unitario": "500"}],
+        )
+        vencida = crear_venta(
+            cliente_juan.id, hoy - timedelta(days=3), "CREDITO", "100", None,
+            [compra.unidades[0].id], hoy - timedelta(days=1),
+        )
+        proxima = crear_venta(
+            cliente_juan.id, hoy, "CREDITO", "0", None,
+            [compra.unidades[1].id], hoy + timedelta(days=3),
+        )
+        registrar_pago(vencida.id, hoy, "50")
+        cliente_web = self._cliente_autenticado()
+        ventas_antes = Venta.query.count()
+        saldo_antes = vencida.saldo + proxima.saldo
+
+        consultas = [
+            ("Cuánto dinero me deben", "resumen_cartera"),
+            ("Cartera vencida", "resumen_cartera"),
+            ("Quiénes están vencidos", "clientes_cartera"),
+            ("Qué créditos vencen esta semana", "clientes_cartera"),
+            ("Créditos con mayor saldo", "creditos"),
+            ("Cuánto debe Juan Perez", "cliente_cartera"),
+            ("Cuánto ha abonado Juan Perez", "cliente_cartera"),
+            ("Créditos activos de Juan Perez", "creditos"),
+            ("Qué compró Juan Perez", "adquisiciones"),
+            ("Ventas recientes", "ventas"),
+            ("Cuántas unidades tengo disponibles", "inventario"),
+            ("Buscar cliente 987654", "clientes"),
+            ("Dame un resumen del negocio", "resumen_negocio"),
+        ]
+        for texto, tipo_resultado in consultas:
+            respuesta = cliente_web.post("/asistente/consulta", json={"consulta": texto})
+            self.assertEqual(respuesta.status_code, 200, texto)
+            cuerpo = respuesta.get_json()
+            self.assertEqual(cuerpo["tipo_resultado"], tipo_resultado, texto)
+            self.assertIn("mensaje", cuerpo)
+            self.assertIn("datos", cuerpo)
+
+        self.assertEqual(Venta.query.count(), ventas_antes)
+        self.assertEqual(vencida.saldo + proxima.saldo, saldo_antes)
+
+    def test_asistente_controla_clientes_no_encontrados_y_consultas_invalidas(self):
+        cliente_web = self._cliente_autenticado()
+
+        inexistente = cliente_web.post(
+            "/asistente/consulta", json={"consulta": "Cuánto debe Cliente ausente"}
+        )
+        no_reconocida = cliente_web.post(
+            "/asistente/consulta", json={"consulta": "Haz una venta nueva"}
+        )
+
+        self.assertEqual(inexistente.status_code, 200)
+        self.assertEqual(inexistente.get_json()["tipo_resultado"], "cliente_no_encontrado")
+        self.assertEqual(no_reconocida.status_code, 400)
+        self.assertEqual(no_reconocida.get_json()["tipo_resultado"], "error")
+
+    def test_asistente_requiere_autenticacion_y_no_filtra_errores(self):
+        anonimo = self.app.test_client()
+        self.assertEqual(anonimo.post(
+            "/asistente/consulta", json={"consulta": "Cartera vencida"}
+        ).status_code, 302)
+
+        cliente_web = self._cliente_autenticado()
+        with patch(
+            "app.services.asistente.consultas.obtener_resumen_cartera",
+            side_effect=SQLAlchemyError("detalle confidencial"),
+        ):
+            respuesta = cliente_web.post(
+                "/asistente/consulta", json={"consulta": "Cartera vencida"}
+            )
+
+        self.assertEqual(respuesta.status_code, 503)
+        self.assertEqual(respuesta.get_json()["tipo_resultado"], "error")
+        self.assertNotIn(b"detalle confidencial", respuesta.data)
+
+    def test_asistente_reutiliza_servicio_de_cartera(self):
+        with patch(
+            "app.services.asistente.consultas.obtener_resumen_cartera",
+            return_value={"saldo_pendiente": Decimal("123.45")},
+        ) as resumen:
+            resultado = ejecutar_consulta(
+                SolicitudConsulta(catalogo_asistente.SALDO_PENDIENTE)
+            )
+
+        resumen.assert_called_once_with()
+        self.assertEqual(resultado.datos["saldo_pendiente"], "123.45")
 
     def test_listados_admiten_busquedas_y_filtros(self):
         compra = crear_compra(

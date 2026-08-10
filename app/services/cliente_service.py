@@ -1,3 +1,4 @@
+from sqlalchemy import or_
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import db
@@ -77,6 +78,16 @@ def obtener_clientes():
 
 def obtener_cliente(cliente_id):
     return db.session.get(Cliente, cliente_id)
+
+
+def buscar_clientes(termino, limite=10):
+    termino = (termino or "").strip()
+    if not termino:
+        return []
+    patron = f"%{termino}%"
+    return Cliente.query.filter(
+        or_(Cliente.nombre.ilike(patron), Cliente.cedula.ilike(patron))
+    ).order_by(Cliente.nombre.asc()).limit(limite).all()
 
 
 def _obtener_cedula(valor):

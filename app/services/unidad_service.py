@@ -1,5 +1,6 @@
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import selectinload
 
 from app import db
 from app.models.compra import Compra
@@ -21,6 +22,16 @@ def generar_codigo_unidad():
         siguiente = ultima_unidad.id + 1
 
     return f"UNI-{siguiente:06d}"
+
+
+def obtener_inventario_disponible(limite=10):
+    consulta = Unidad.query.filter_by(estado="DISPONIBLE").options(
+        selectinload(Unidad.producto)
+    ).order_by(Unidad.fecha_ingreso.asc(), Unidad.id.asc())
+    return {
+        "total": consulta.count(),
+        "unidades": consulta.limit(limite).all(),
+    }
 
 
 def crear_unidad(producto_id, numero_serie=None):

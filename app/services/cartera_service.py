@@ -120,6 +120,55 @@ def obtener_mayores_carteras(limite=10):
     ]
 
 
+def obtener_creditos_con_mayor_saldo(limite=10, hoy=None):
+    if not isinstance(limite, int) or limite <= 0:
+        raise ValueError("El límite debe ser un número entero positivo.")
+    hoy = hoy or date.today()
+    filas = _consulta_creditos(pendientes=True, hoy=hoy).order_by(
+        Venta.saldo.desc(), Venta.fecha_vencimiento.asc(), Venta.id.asc()
+    ).limit(limite).all()
+    return [_convertir_credito(fila, hoy) for fila in filas]
+
+
+def obtener_clientes_cartera(estado="ATRASADA", limite=10, hoy=None):
+    if estado not in {"ATRASADA", "PROXIMA_A_VENCER"}:
+        raise ValueError("El estado de cartera solicitado no es válido.")
+    if not isinstance(limite, int) or limite <= 0:
+        raise ValueError("El límite debe ser un número entero positivo.")
+    hoy = hoy or date.today()
+    consulta = Venta.query.join(Cliente).filter(Venta.tipo_pago == "CREDITO")
+    consulta = _filtrar_por_estado(consulta, estado, hoy)
+    filas = consulta.with_entities(
+        Cliente.id,
+        Cliente.nombre,
+        Cliente.cedula,
+        Cliente.telefono,
+        func.coalesce(func.sum(Venta.saldo), 0).label("saldo_pendiente"),
+        func.count(Venta.id).label("creditos_pendientes"),
+        func.min(Venta.fecha_vencimiento).label("fecha_vencimiento"),
+    ).group_by(
+        Cliente.id, Cliente.nombre, Cliente.cedula, Cliente.telefono
+    ).order_by(
+        func.min(Venta.fecha_vencimiento).asc(), func.sum(Venta.saldo).desc()
+    ).limit(limite).all()
+    return [
+        {
+            "cliente_id": fila.id,
+            "nombre": fila.nombre,
+            "cedula": fila.cedula,
+            "telefono": fila.telefono,
+            "saldo_pendiente": Decimal(fila.saldo_pendiente),
+            "creditos_pendientes": fila.creditos_pendientes,
+            "fecha_vencimiento": fila.fecha_vencimiento,
+            "dias_atraso": (
+                (hoy - fila.fecha_vencimiento).days
+                if estado == "ATRASADA" and fila.fecha_vencimiento else 0
+            ),
+        }
+        for fila in filas
+    ]
+
+
 def obtener_detalle_credito(venta_id, hoy=None):
     consulta = _consulta_creditos(cliente_id=None, hoy=hoy).filter(Venta.id == venta_id)
     fila = consulta.one_or_none()

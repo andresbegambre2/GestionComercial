@@ -1,0 +1,29 @@
+SALDO_PENDIENTE = "saldo_pendiente"
+CARTERA_VENCIDA = "cartera_vencida"
+CLIENTES_VENCIDOS = "clientes_vencidos"
+CLIENTES_PROXIMOS = "clientes_proximos"
+CREDITOS_MAYOR_SALDO = "creditos_mayor_saldo"
+SALDO_CLIENTE = "saldo_cliente"
+ABONOS_CLIENTE = "abonos_cliente"
+CREDITOS_ACTIVOS_CLIENTE = "creditos_activos_cliente"
+ADQUISICIONES_CLIENTE = "adquisiciones_cliente"
+VENTAS_RECIENTES = "ventas_recientes"
+INVENTARIO_DISPONIBLE = "inventario_disponible"
+BUSCAR_CLIENTE = "buscar_cliente"
+RESUMEN_NEGOCIO = "resumen_negocio"
+
+CONSULTAS_PERMITIDAS = frozenset({
+    SALDO_PENDIENTE,
+    CARTERA_VENCIDA,
+    CLIENTES_VENCIDOS,
+    CLIENTES_PROXIMOS,
+    CREDITOS_MAYOR_SALDO,
+    SALDO_CLIENTE,
+    ABONOS_CLIENTE,
+    CREDITOS_ACTIVOS_CLIENTE,
+    ADQUISICIONES_CLIENTE,
+    VENTAS_RECIENTES,
+    INVENTARIO_DISPONIBLE,
+    BUSCAR_CLIENTE,
+    RESUMEN_NEGOCIO,
+})

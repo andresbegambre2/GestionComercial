@@ -66,6 +66,9 @@ def create_app(test_config=None):
     from app.routes.riesgo_routes import riesgo_bp
     app.register_blueprint(riesgo_bp)
 
+    from app.routes.asistente_routes import asistente_bp
+    app.register_blueprint(asistente_bp)
+
     @app.before_request
     def requerir_autenticacion():
         rutas_publicas = {"auth.login", "static"}
