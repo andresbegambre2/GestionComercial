@@ -16,6 +16,18 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    secret_key = app.config["SECRET_KEY"]
+    if app.config["ENVIRONMENT"] == "production" and (
+        not isinstance(secret_key, str)
+        or not secret_key.strip()
+        or secret_key.strip() == "clave-desarrollo"
+        or len(secret_key.strip()) < 32
+    ):
+        raise RuntimeError("SECRET_KEY debe configurarse con un valor seguro en producción.")
+
+    if app.config["ENVIRONMENT"] == "production":
+        app.config["ENABLE_DB_HEALTHCHECK"] = False
+
     db.init_app(app)
     migrate.init_app(app, db)
 
@@ -84,12 +96,16 @@ def create_app(test_config=None):
 
         return render_template("inicio.html", resumen=resumen)
 
-    @app.route("/test-db")
     def test_db():
         try:
             db.session.execute(text("SELECT 1"))
-            return "Conexión con MySQL funcionando correctamente"
-        except Exception as e:
-            return f"Error de conexión: {e}"
+            return {"status": "ok"}
+        except SQLAlchemyError:
+            db.session.rollback()
+            app.logger.exception("Falló la verificación de conexión a la base de datos.")
+            return {"status": "unavailable"}, 503
+
+    if app.config["ENABLE_DB_HEALTHCHECK"]:
+        app.add_url_rule("/test-db", view_func=test_db)
 
     return app

@@ -1,8 +1,12 @@
 from datetime import date, timedelta
 from decimal import Decimal
 import unittest
+from unittest.mock import patch
+
+from sqlalchemy.exc import SQLAlchemyError
 
 from app import create_app, db
+from config import get_environment
 from app.models.categoria import Categoria
 from app.models.cliente import Cliente
 from app.models.producto import Producto
@@ -137,6 +141,52 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         respuesta = cliente.post("/logout", follow_redirects=True)
         self.assertEqual(respuesta.status_code, 200)
         self.assertIn(b"Iniciar sesi", respuesta.data)
+
+    def test_requiere_secret_key_segura_en_produccion(self):
+        for secret_key in (None, "", "   ", " clave-desarrollo ", "corta"):
+            with self.subTest(secret_key=secret_key):
+                with self.assertRaisesRegex(RuntimeError, "SECRET_KEY"):
+                    create_app({
+                        "ENVIRONMENT": "production",
+                        "SECRET_KEY": secret_key,
+                        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+                    })
+
+    def test_produccion_tiene_precedencia_sobre_otros_entornos(self):
+        self.assertEqual(get_environment(" staging ", " PRODUCTION "), "production")
+        self.assertEqual(get_environment(" production ", "development"), "production")
+        self.assertEqual(get_environment(" development ", " staging "), "development")
+
+    def test_test_db_no_se_registra_en_produccion(self):
+        app_produccion = create_app({
+            "ENVIRONMENT": "production",
+            "SECRET_KEY": "clave-segura-de-prueba-con-longitud-suficiente",
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+        })
+        reglas = {regla.rule for regla in app_produccion.url_map.iter_rules()}
+        self.assertNotIn("/test-db", reglas)
+
+    def test_test_db_devuelve_estado_generico_en_desarrollo(self):
+        cliente = self.app.test_client()
+        with cliente.session_transaction() as sesion:
+            sesion["usuario_id"] = 1
+
+        respuesta = cliente.get("/test-db")
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.get_json(), {"status": "ok"})
+
+    def test_test_db_no_filtra_errores_de_conexion(self):
+        cliente = self.app.test_client()
+        with cliente.session_transaction() as sesion:
+            sesion["usuario_id"] = 1
+
+        with patch.object(db.session, "execute", side_effect=SQLAlchemyError("detalle confidencial")):
+            respuesta = cliente.get("/test-db")
+
+        self.assertEqual(respuesta.status_code, 503)
+        self.assertEqual(respuesta.get_json(), {"status": "unavailable"})
+        self.assertNotIn(b"detalle confidencial", respuesta.data)
 
     def _cliente_autenticado(self):
         cliente = self.app.test_client()

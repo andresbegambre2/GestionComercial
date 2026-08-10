@@ -4,13 +4,26 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def get_environment(app_env, flask_env):
+    environments = [
+        value.strip().lower()
+        for value in (app_env, flask_env)
+        if isinstance(value, str) and value.strip()
+    ]
+    if "production" in environments:
+        return "production"
+    return environments[0] if environments else "development"
+
+
 class Config:
+    ENVIRONMENT = get_environment(os.getenv("APP_ENV"), os.getenv("FLASK_ENV"))
     SECRET_KEY = os.getenv("SECRET_KEY", "clave-desarrollo")
     ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
     ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
+    ENABLE_DB_HEALTHCHECK = ENVIRONMENT != "production"
 
     DATABASE_URL = os.getenv("DATABASE_URL")
     if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
