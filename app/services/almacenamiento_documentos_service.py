@@ -1,8 +1,10 @@
 import os
 from pathlib import Path
 from uuid import uuid4
+from io import BytesIO
 
 from flask import current_app
+from PIL import Image, UnidentifiedImageError
 from werkzeug.utils import secure_filename
 
 
@@ -25,9 +27,15 @@ def guardar_archivo(archivo):
 
 
 def _validar_contenido(contenido):
-    if contenido.startswith(b"\x89PNG\r\n\x1a\n") and len(contenido) >= 45 and contenido[12:16] == b"IHDR" and contenido.endswith(b"IEND\xaeB`\x82"):
+    try:
+        imagen = Image.open(BytesIO(contenido))
+        formato = imagen.format
+        imagen.verify()
+    except (UnidentifiedImageError, OSError, SyntaxError):
+        formato = None
+    if formato == "PNG":
         return "png", "image/png"
-    if contenido.startswith(b"\xff\xd8\xff") and contenido.endswith(b"\xff\xd9") and b"\xff\xc0" in contenido or contenido.startswith(b"\xff\xd8\xff") and contenido.endswith(b"\xff\xd9") and b"\xff\xc2" in contenido:
+    if formato == "JPEG":
         return "jpg", "image/jpeg"
     if contenido.startswith(b"%PDF-") and b"%%EOF" in contenido[-2048:] and b"xref" in contenido and b"trailer" in contenido:
         return "pdf", "application/pdf"

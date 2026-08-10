@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 from decimal import Decimal
+from io import BytesIO
 import unittest
 from unittest.mock import patch
 
@@ -321,6 +322,15 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         recibo = registrar_recibo(primer_pago.id, "REC-HIST", date.today())
         self.assertEqual((recibo.saldo_anterior, recibo.saldo_posterior), (Decimal("800"), Decimal("700")))
         self.assertEqual(venta.saldo, Decimal("600"))
+
+    def test_limite_documentos_se_sincroniza_y_rechaza_request_grande(self):
+        app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:", "DOCUMENT_MAX_UPLOAD_BYTES": 20})
+        self.assertEqual(app.config["MAX_CONTENT_LENGTH"], 20)
+        cliente = app.test_client()
+        with cliente.session_transaction() as sesion: sesion["usuario_id"] = 1
+        respuesta = cliente.post("/documentos/recibos/1", data={"archivo": (BytesIO(b"x" * 100), "archivo.pdf")})
+        self.assertEqual(respuesta.status_code, 413)
+        self.assertNotIn(b"Traceback", respuesta.data)
 
     def test_listados_admiten_busquedas_y_filtros(self):
         compra = crear_compra(

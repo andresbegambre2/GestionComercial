@@ -22,6 +22,8 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    app.config["MAX_CONTENT_LENGTH"] = app.config["DOCUMENT_MAX_UPLOAD_BYTES"]
+
     secret_key = app.config["SECRET_KEY"]
     if app.config["ENVIRONMENT"] == "production" and (
         not isinstance(secret_key, str)
