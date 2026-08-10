@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "components/ui.html" import client_context %}
 
 {% block title %}Nuevo cliente - Gestión Comercial{% endblock %}
 
@@ -19,6 +20,9 @@
 
 </div>
 
+{% if cliente %}
+{{ client_context(cliente) }}
+{% endif %}
 
 <div class="card p-4">
 

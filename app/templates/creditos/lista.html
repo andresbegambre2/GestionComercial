@@ -1,87 +1,11 @@
 {% extends "base.html" %}
-
 {% block title %}Créditos - Gestión Comercial{% endblock %}
-
 {% block content %}
-{% from "components/ui.html" import page_header %}
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-1">Créditos</h2>
-        <p class="text-muted mb-0">
-            Consulta los saldos y registra abonos de las ventas a crédito.
-        </p>
-    </div>
-
-    <a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark">
-        + Nueva venta a crédito
-    </a>
-</div>
-
-<div class="card p-4 list-card">
-    <form method="get" class="row g-2 align-items-end filter-bar">
-        <div class="col-12 col-md">
-            <label for="q" class="form-label">Buscar cliente</label>
-            <input id="q" name="q" type="search" class="form-control" value="{{ busqueda }}" placeholder="Nombre o cédula">
-        </div>
-        <div class="col-12 col-md-3">
-            <label for="estado" class="form-label">Estado</label>
-            <select id="estado" name="estado" class="form-select"><option value="">Todos</option><option value="PENDIENTE" {{ 'selected' if estado == 'PENDIENTE' }}>Pendiente</option><option value="PAGADA" {{ 'selected' if estado == 'PAGADA' }}>Pagada</option></select>
-        </div>
-        <div class="col-12 col-md-auto d-flex gap-2">
-            <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
-            <a href="{{ url_for('creditos.lista') }}" class="btn btn-outline-dark">Limpiar</a>
-        </div>
-    </form>
-    {% if creditos %}
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Venta</th>
-                        <th>Fecha</th>
-                        <th>Cliente</th>
-                        <th class="text-end">Total</th>
-                        <th class="text-end">Saldo</th>
-                        <th>Estado</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for credito in creditos %}
-                        <tr>
-                            <td class="fw-semibold">{{ credito.numero }}</td>
-                            <td>{{ credito.fecha.strftime('%d/%m/%Y') }}</td>
-                            <td>{{ credito.cliente.nombre }}</td>
-                            <td class="text-end">${{ "{:,.0f}".format(credito.total) }}</td>
-                            <td class="text-end fw-semibold">${{ "{:,.0f}".format(credito.saldo) }}</td>
-                            <td>
-                                <span class="badge text-bg-{{ 'success' if credito.estado == 'PAGADA' else 'warning' }}">
-                                    {{ credito.estado.title() }}
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                <a href="{{ url_for('ventas.detalle', venta_id=credito.id) }}" class="btn btn-outline-dark btn-sm">
-                                    Ver crédito
-                                </a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <div class="text-center py-5">
-            <h5>No hay créditos registrados</h5>
-            <p class="text-muted">
-                Las ventas creadas con forma de pago a crédito aparecerán aquí.
-            </p>
-            <a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark">
-                Crear venta a crédito
-            </a>
-        </div>
-    {% endif %}
-</div>
-
+{% from "components/ui.html" import page_header, empty_state %}
+{% set actions %}<a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark"><i class="bi bi-plus-lg me-1"></i>Nueva venta</a>{% endset %}
+{{ page_header('CARTERA', 'Créditos', 'Consulta saldos y registra abonos de ventas a crédito.', actions) }}
+<div class="portfolio-guidance mb-4"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Prioriza los casos vencidos desde <a href="{{ url_for('riesgos.lista', estado='ATRASADA') }}">Riesgos y atrasos</a>.</span></div>
+<div class="card p-4 list-card"><form method="get" class="row g-2 align-items-end filter-bar"><div class="col-12 col-md"><label for="q" class="form-label">Buscar cliente</label><input id="q" name="q" type="search" class="form-control" value="{{ busqueda }}" placeholder="Nombre o cédula"></div><div class="col-12 col-md-3"><label for="estado" class="form-label">Estado</label><select id="estado" name="estado" class="form-select"><option value="">Todos</option><option value="PENDIENTE" {{ 'selected' if estado == 'PENDIENTE' }}>Pendiente</option><option value="PAGADA" {{ 'selected' if estado == 'PAGADA' }}>Pagada</option></select></div><div class="col-12 col-md-auto d-flex gap-2"><button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button><a href="{{ url_for('creditos.lista') }}" class="btn btn-outline-dark">Limpiar</a></div></form>
+{% if creditos %}<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Cliente y venta</th><th>Vencimiento</th><th class="text-end">Total</th><th class="text-end">Saldo</th><th>Estado</th><th class="text-end"><span class="visually-hidden">Acciones</span></th></tr></thead><tbody>{% for credito in creditos %}<tr><td><a class="fw-semibold text-decoration-none" href="{{ url_for('ventas.detalle', venta_id=credito.id) }}">{{ credito.cliente.nombre }}</a><div class="small text-muted"><span>{{ credito.numero }}</span><span class="mx-1">·</span><span>{{ credito.fecha.strftime('%d/%m/%Y') }}</span></div></td><td>{% if credito.fecha_vencimiento %}<span class="fw-semibold">{{ credito.fecha_vencimiento.strftime('%d/%m/%Y') }}</span>{% else %}<span class="text-muted">Sin fecha definida</span>{% endif %}</td><td class="text-end">${{ "{:,.0f}".format(credito.total) }}</td><td class="text-end fw-bold">${{ "{:,.0f}".format(credito.saldo) }}</td><td><span class="badge text-bg-{{ 'success' if credito.estado == 'PAGADA' else 'warning' }}">{{ credito.estado.title() }}</span></td><td class="text-end table-actions"><a href="{{ url_for('ventas.detalle', venta_id=credito.id) }}" class="btn btn-outline-dark btn-sm" aria-label="Ver crédito {{ credito.numero }}"><i class="bi bi-eye"></i></a>{% if credito.saldo > 0 %}<a href="{{ url_for('ventas.nuevo_pago', venta_id=credito.id) }}" class="btn btn-dark btn-sm ms-1" aria-label="Registrar abono para {{ credito.numero }}"><i class="bi bi-cash-coin"></i></a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}{{ empty_state('bi-credit-card', 'No hay créditos para este filtro', 'Las ventas a crédito aparecerán aquí para consultar su saldo y registrar abonos.', '<a href="' ~ url_for('ventas.nueva') ~ '" class="btn btn-dark">Crear venta a crédito</a>') }}{% endif %}</div>
 {% include "_pagination.html" %}
 {% endblock %}
