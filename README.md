@@ -1,60 +1,44 @@
 # GestionComercial
 
-Sistema web para la gestión de una tienda de muebles y electrodomésticos.
+Aplicación web para gestionar clientes, inventario, compras, ventas, cartera y documentación física de una operación comercial.
 
-El proyecto permite llevar el control de clientes, productos, categorías, proveedores y ventas, incluyendo ventas a crédito y registro de abonos.
+## Funcionalidades
 
-##  Aplicación desplegada
+- Clientes con ficha Cliente 360, historial comercial, cartera y cobranzas.
+- Productos, categorías, proveedores, compras, unidades e inventario.
+- Ventas de contado y crédito, abonos y seguimiento de riesgos.
+- Recibos físicos y facturas finales con adjuntos JPG, PNG o PDF opcionales.
+- Consultas internas de cartera, clientes, ventas e inventario.
 
-Puedes probar el sistema directamente desde:
+Los documentos físicos son el respaldo principal. Los archivos digitales son adjuntos opcionales y se almacenan fuera de la base de datos.
 
-https://gestioncomercial.onrender.com
+## Tecnología
 
-## ¿Qué permite hacer?
+Python, Flask, SQLAlchemy, Flask-Migrate, Flask-WTF, PostgreSQL, Jinja, Bootstrap, Pillow y pypdf.
 
-- Gestionar clientes.
-- Registrar proveedores.
-- Crear y administrar categorías.
-- Registrar productos y sus unidades.
-- Manejar números de serie de los productos.
-- Registrar ventas de contado y crédito.
-- Registrar abonos de las ventas a crédito.
-- Consultar el saldo pendiente de cada venta.
-- Cambiar automáticamente el estado de una venta a `PAGADA` cuando se termina de pagar.
-- Consultar las ventas y filtrarlas por estado y tipo de pago.
-- Manejar usuarios e inicio de sesión.
+## Instalación
 
-## Tecnologías utilizadas
+```bash
+python -m venv .venv
+.venv\\Scripts\\activate
+pip install -r requirements.txt
+```
 
-- Python
-- Flask
-- Flask-SQLAlchemy
-- Flask-Migrate
-- Flask-WTF
-- PostgreSQL
-- MySQL (desarrollo local)
-- HTML
-- CSS
-- Bootstrap
-- Git y GitHub
-- Render
+Configure `DATABASE_URL`, `SECRET_KEY`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `APP_ENV`, `DOCUMENT_STORAGE_PATH` y `DOCUMENT_MAX_UPLOAD_BYTES`. En producción use una `SECRET_KEY` segura, almacenamiento persistente y un servidor WSGI como Gunicorn.
 
-## Estructura principal
+## Base de datos y ejecución
 
-```text
-GestionComercial/
-│
-├── app/
-│   ├── models/          # Modelos de la base de datos
-│   ├── routes/          # Rutas de la aplicación
-│   ├── services/        # Lógica principal del sistema
-│   ├── forms/           # Formularios
-│   ├── templates/       # Plantillas HTML
-│   └── __init__.py
-│
-├── migrations/          # Migraciones de la base de datos
-├── tests/               # Pruebas
-├── config.py            # Configuración
-├── run.py               # Punto de entrada
-├── requirements.txt     # Dependencias
-└── README.md
+```bash
+flask --app run.py db upgrade
+flask --app run.py run
+```
+
+La revisión actual es `a1b2c3d4e5f6`. Ejecute las migraciones durante el despliegue.
+
+## Estructura
+
+`app/` contiene rutas, formularios, modelos y servicios; `migrations/` contiene Alembic; `tests/` contiene pruebas automatizadas.
+
+## Estado
+
+Incluye los flujos principales de operación, cartera, trazabilidad documental y consultas internas.
