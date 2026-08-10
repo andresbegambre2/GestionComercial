@@ -5,6 +5,7 @@ from io import BytesIO
 
 from flask import current_app
 from PIL import Image, UnidentifiedImageError
+from pypdf import PdfReader
 from werkzeug.utils import secure_filename
 
 
@@ -18,6 +19,10 @@ def guardar_archivo(archivo):
         raise ValueError("El archivo no es válido.")
     tipo = _validar_contenido(contenido)
     if tipo is None:
+        raise ValueError("El archivo no es válido.")
+    extension = Path(archivo.filename).suffix.lower()
+    extensiones = {"jpg": {".jpg", ".jpeg"}, "png": {".png"}, "pdf": {".pdf"}}
+    if extension not in extensiones[tipo[0]]:
         raise ValueError("El archivo no es válido.")
     carpeta = Path(current_app.config["DOCUMENT_STORAGE_PATH"])
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -37,8 +42,13 @@ def _validar_contenido(contenido):
         return "png", "image/png"
     if formato == "JPEG":
         return "jpg", "image/jpeg"
-    if contenido.startswith(b"%PDF-") and b"%%EOF" in contenido[-2048:] and b"xref" in contenido and b"trailer" in contenido:
-        return "pdf", "application/pdf"
+    if contenido.startswith(b"%PDF-"):
+        try:
+            lector = PdfReader(BytesIO(contenido), strict=True)
+            len(lector.pages)
+            return "pdf", "application/pdf"
+        except Exception:
+            pass
     return None
 
 
