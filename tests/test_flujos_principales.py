@@ -312,6 +312,16 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         factura = registrar_factura(venta.id, "FAC-1", date.today())
         self.assertEqual(factura.venta_id, venta.id)
 
+    def test_recibo_tardio_conserva_saldo_historico(self):
+        compra = crear_compra(self.proveedor.id, date.today(), None, [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500"}])
+        venta = crear_venta(self.cliente.id, date.today(), "CREDITO", "0", None, [compra.unidades[0].id], date.today() + timedelta(days=5))
+        registrar_pago(venta.id, date.today(), "100")
+        primer_pago = venta.pagos[-1]
+        registrar_pago(venta.id, date.today(), "100")
+        recibo = registrar_recibo(primer_pago.id, "REC-HIST", date.today())
+        self.assertEqual((recibo.saldo_anterior, recibo.saldo_posterior), (Decimal("800"), Decimal("700")))
+        self.assertEqual(venta.saldo, Decimal("600"))
+
     def test_listados_admiten_busquedas_y_filtros(self):
         compra = crear_compra(
             self.proveedor.id, date.today(), None,

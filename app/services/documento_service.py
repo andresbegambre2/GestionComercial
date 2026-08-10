@@ -1,4 +1,5 @@
 from decimal import Decimal
+from sqlalchemy import or_, and_
 from sqlalchemy.exc import IntegrityError
 from app import db
 from app.models.documento_archivo import DocumentoArchivo
@@ -14,8 +15,7 @@ def registrar_recibo(pago_id, numero, fecha, archivo=None):
     if pago is None or ReciboPago.query.filter_by(pago_id=pago_id).first():
         raise ValueError("No fue posible registrar el recibo.")
     venta = pago.venta
-    saldo_posterior = Decimal(venta.saldo)
-    saldo_anterior = saldo_posterior + Decimal(pago.valor)
+    saldo_anterior, saldo_posterior = _saldos_al_momento_del_pago(venta, pago)
     recibo = ReciboPago(numero=_numero(numero), fecha=fecha, valor=pago.valor, saldo_anterior=saldo_anterior, saldo_posterior=saldo_posterior, pago_id=pago.id, venta_id=venta.id, cliente_id=venta.cliente_id)
     _asignar_archivo(recibo, archivo)
     _guardar(recibo)
@@ -82,3 +82,14 @@ def _numero(numero):
     numero = (numero or "").strip()
     if not numero or len(numero)>50: raise ValueError("El número de documento no es válido.")
     return numero
+
+
+def _saldos_al_momento_del_pago(venta, pago):
+    anteriores = PagoVenta.query.filter(
+        PagoVenta.venta_id == venta.id,
+        or_(PagoVenta.fecha < pago.fecha, and_(PagoVenta.fecha == pago.fecha, PagoVenta.id < pago.id)),
+    ).all()
+    acumulado_anterior = sum((Decimal(item.valor) for item in anteriores), Decimal("0"))
+    saldo_anterior = Decimal(venta.total) - acumulado_anterior
+    saldo_posterior = saldo_anterior - Decimal(pago.valor)
+    return max(saldo_anterior, Decimal("0")), max(saldo_posterior, Decimal("0"))

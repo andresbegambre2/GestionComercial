@@ -26,6 +26,7 @@ class Config:
     ENABLE_DB_HEALTHCHECK = ENVIRONMENT != "production"
     DOCUMENT_STORAGE_PATH = os.getenv("DOCUMENT_STORAGE_PATH", os.path.join(os.getcwd(), "instance", "documents"))
     DOCUMENT_MAX_UPLOAD_BYTES = int(os.getenv("DOCUMENT_MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
+    MAX_CONTENT_LENGTH = DOCUMENT_MAX_UPLOAD_BYTES
 
     DATABASE_URL = os.getenv("DATABASE_URL")
     if DATABASE_URL and DATABASE_URL.startswith("postgres://"):

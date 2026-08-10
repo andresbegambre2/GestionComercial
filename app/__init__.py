@@ -1,4 +1,4 @@
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import text
@@ -10,6 +10,12 @@ migrate = Migrate()
 
 def create_app(test_config=None):
     app = Flask(__name__)
+
+    @app.errorhandler(413)
+    def solicitud_demasiado_grande(error):
+        if request.path.startswith("/documentos/"):
+            return jsonify({"mensaje": "El archivo no es válido."}), 413
+        return "Solicitud demasiado grande", 413
 
     app.config.from_object("config.Config")
 
