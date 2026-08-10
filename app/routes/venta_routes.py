@@ -7,6 +7,7 @@ from app.forms.venta_form import PagoVentaForm, VentaForm
 from app.models.cliente import Cliente
 from app.models.unidad import Unidad
 from app.services.venta_service import crear_venta, obtener_venta, obtener_ventas, registrar_pago
+from app.services.documento_service import registrar_recibo
 from app.services.pagination_service import obtener_pagina
 
 
@@ -82,7 +83,11 @@ def nuevo_pago(venta_id):
     form = PagoVentaForm()
     if form.validate_on_submit():
         try:
-            registrar_pago(venta.id, form.fecha.data, form.valor.data, form.observaciones.data)
+            venta = registrar_pago(venta.id, form.fecha.data, form.valor.data, form.observaciones.data)
+            registrar_recibo(
+                venta.pagos[-1].id, form.numero_recibo.data, form.fecha.data,
+                form.archivo_recibo.data,
+            )
         except ValueError as error:
             flash(str(error), "danger")
         except SQLAlchemyError:

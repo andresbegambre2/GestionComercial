@@ -1,7 +1,7 @@
 from datetime import date
 
 from flask_wtf import FlaskForm
-from wtforms import DateField, DecimalField, SelectField, SubmitField, TextAreaField
+from wtforms import DateField, DecimalField, FileField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, InputRequired, NumberRange, Optional
 
 
@@ -25,4 +25,6 @@ class PagoVentaForm(FlaskForm):
     fecha = DateField("Fecha de pago", default=date.today, format="%Y-%m-%d", validators=[DataRequired()])
     valor = DecimalField("Valor del abono", places=2, validators=[DataRequired(), NumberRange(min=0.01)])
     observaciones = TextAreaField("Observaciones", validators=[Optional()])
+    numero_recibo = StringField("Número de recibo físico", validators=[DataRequired()])
+    archivo_recibo = FileField("Foto o PDF del recibo", validators=[Optional()])
     submit = SubmitField("Registrar abono")
