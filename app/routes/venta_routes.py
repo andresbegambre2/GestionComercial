@@ -2,6 +2,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import or_
 from sqlalchemy.orm import selectinload
+from app import db
 
 from app.forms.venta_form import PagoVentaForm, VentaForm
 from app.models.cliente import Cliente
@@ -83,14 +84,17 @@ def nuevo_pago(venta_id):
     form = PagoVentaForm()
     if form.validate_on_submit():
         try:
-            pago = registrar_pago(venta.id, form.fecha.data, form.valor.data, form.observaciones.data, devolver_pago=True)
+            pago = registrar_pago(venta.id, form.fecha.data, form.valor.data, form.observaciones.data, devolver_pago=True, commit=False)
             registrar_recibo(
                 pago.id, form.numero_recibo.data, form.fecha.data,
-                form.archivo_recibo.data,
+                form.archivo_recibo.data, commit=False,
             )
+            db.session.commit()
         except ValueError as error:
+            db.session.rollback()
             flash(str(error), "danger")
         except SQLAlchemyError:
+            db.session.rollback()
             flash("No fue posible registrar el abono. Intenta nuevamente.", "danger")
         else:
             flash("Abono registrado correctamente.", "success")

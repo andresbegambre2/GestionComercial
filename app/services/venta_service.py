@@ -69,7 +69,7 @@ def crear_venta(cliente_id, fecha, tipo_pago, abono_inicial, observaciones, unid
     return venta
 
 
-def registrar_pago(venta_id, fecha, valor, observaciones=None, devolver_pago=False):
+def registrar_pago(venta_id, fecha, valor, observaciones=None, devolver_pago=False, commit=True):
     abono = _obtener_valor(valor, "El valor del abono")
     try:
         with db.session.begin_nested():
@@ -84,7 +84,10 @@ def registrar_pago(venta_id, fecha, valor, observaciones=None, devolver_pago=Fal
             venta.pagos.append(pago)
             venta.saldo = (Decimal(venta.saldo) - abono).quantize(Decimal("0.01"))
             venta.estado = "PAGADA" if venta.saldo <= Decimal("0.00") else "PENDIENTE"
-        db.session.commit()
+        if commit:
+            db.session.commit()
+        else:
+            db.session.flush()
     except (ValueError, SQLAlchemyError):
         db.session.rollback()
         raise

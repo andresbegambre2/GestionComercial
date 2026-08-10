@@ -10,7 +10,7 @@ from app.models.venta import Venta
 from app.services.almacenamiento_documentos_service import eliminar_archivo, guardar_archivo
 
 
-def registrar_recibo(pago_id, numero, fecha, archivo=None):
+def registrar_recibo(pago_id, numero, fecha, archivo=None, commit=True):
     pago = db.session.get(PagoVenta, pago_id)
     if pago is None or ReciboPago.query.filter_by(pago_id=pago_id).first():
         raise ValueError("No fue posible registrar el recibo.")
@@ -18,7 +18,7 @@ def registrar_recibo(pago_id, numero, fecha, archivo=None):
     saldo_anterior, saldo_posterior = _saldos_al_momento_del_pago(venta, pago)
     recibo = ReciboPago(numero=_numero(numero), fecha=fecha, valor=pago.valor, saldo_anterior=saldo_anterior, saldo_posterior=saldo_posterior, pago_id=pago.id, venta_id=venta.id, cliente_id=venta.cliente_id)
     _asignar_archivo(recibo, archivo)
-    _guardar(recibo)
+    _guardar(recibo, commit=commit)
     return recibo
 
 
@@ -72,8 +72,11 @@ def _asignar_archivo(documento, archivo):
     if datos: documento.archivo = DocumentoArchivo(**datos)
 
 
-def _guardar(documento):
-    try: db.session.add(documento); db.session.commit()
+def _guardar(documento, commit=True):
+    try:
+        db.session.add(documento)
+        if commit: db.session.commit()
+        else: db.session.flush()
     except IntegrityError:
         db.session.rollback(); raise ValueError("El número de documento ya existe.") from None
 
