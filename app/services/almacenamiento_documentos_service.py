@@ -36,6 +36,12 @@ def _validar_contenido(contenido):
         imagen = Image.open(BytesIO(contenido))
         formato = imagen.format
         imagen.verify()
+        if formato == "JPEG":
+            if not contenido.endswith(b"\xff\xd9"):
+                formato = None
+            else:
+                imagen = Image.open(BytesIO(contenido))
+                imagen.load()
     except (UnidentifiedImageError, OSError, SyntaxError):
         formato = None
     if formato == "PNG":
