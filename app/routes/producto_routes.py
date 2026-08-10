@@ -7,6 +7,7 @@ from flask import (
     request
 )
 from sqlalchemy import or_
+from sqlalchemy.orm import selectinload
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.models.categoria import Categoria
@@ -22,6 +23,7 @@ from app.services.producto_service import (
 from app.services.unidad_service import crear_unidad
 
 from app.forms.producto_form import ProductoForm
+from app.services.pagination_service import obtener_pagina
 
 
 producto_bp = Blueprint(
@@ -33,18 +35,28 @@ producto_bp = Blueprint(
 
 @producto_bp.route("/")
 def lista():
-    busqueda = request.args.get("q", "").strip()
-    consulta = Producto.query
-    if busqueda:
-        patron = f"%{busqueda}%"
-        consulta = consulta.filter(
-            or_(Producto.nombre.ilike(patron), Producto.codigo.ilike(patron))
+    try:
+        busqueda = request.args.get("q", "").strip()
+        consulta = Producto.query.options(selectinload(Producto.categoria))
+        if busqueda:
+            patron = f"%{busqueda}%"
+            consulta = consulta.filter(
+                or_(Producto.nombre.ilike(patron), Producto.codigo.ilike(patron))
+            )
+        pagina, por_pagina = obtener_pagina(request.args.get("page"))
+        productos_paginados = consulta.order_by(Producto.nombre.asc()).paginate(
+            page=pagina, per_page=por_pagina, error_out=False
         )
-    productos = consulta.order_by(Producto.nombre.asc()).all()
+        productos = productos_paginados.items
+    except SQLAlchemyError:
+        flash("No fue posible cargar los productos. Intenta nuevamente.", "danger")
+        productos = None
+        productos_paginados = None
 
     return render_template(
         "productos/lista.html",
         productos=productos,
+        pagination=productos_paginados,
         busqueda=busqueda
     )
 

@@ -3,6 +3,7 @@ from datetime import datetime
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import selectinload
 
 from app.forms.compra_form import CompraForm
 from app.forms.producto_compra_form import ProductoCompraForm
@@ -22,6 +23,7 @@ from app.services.unidad_service import (
     obtener_resumen_unidades_compra,
     registrar_unidad_desde_compra
 )
+from app.services.pagination_service import obtener_pagina
 
 
 compra_bp = Blueprint(
@@ -47,16 +49,24 @@ def lista():
             consulta = consulta.filter(Compra.fecha >= fecha_desde)
         if fecha_hasta:
             consulta = consulta.filter(Compra.fecha <= fecha_hasta)
-        compras = consulta.order_by(Compra.fecha.desc(), Compra.id.desc()).all()
+        pagina, por_pagina = obtener_pagina(request.args.get("page"))
+        compras_paginadas = consulta.options(
+            selectinload(Compra.proveedor), selectinload(Compra.detalles)
+        ).order_by(Compra.fecha.desc(), Compra.id.desc()).paginate(
+            page=pagina, per_page=por_pagina, error_out=False
+        )
+        compras = compras_paginadas.items
     except SQLAlchemyError:
         flash(
             "No fue posible cargar las compras. Intenta nuevamente.",
             "danger"
         )
-        compras = []
+        compras = None
+        compras_paginadas = None
 
     return render_template(
-        "compras/lista.html", compras=compras, busqueda=busqueda,
+        "compras/lista.html", compras=compras, pagination=compras_paginadas,
+        busqueda=busqueda,
         fecha_desde=request.args.get("fecha_desde", ""),
         fecha_hasta=request.args.get("fecha_hasta", "")
     )

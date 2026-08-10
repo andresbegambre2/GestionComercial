@@ -1,5 +1,7 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, render_template, request
+from sqlalchemy.exc import SQLAlchemyError
 from app.services.riesgo_service import obtener_riesgos
+from app.services.pagination_service import obtener_pagina
 
 riesgo_bp = Blueprint("riesgos", __name__, url_prefix="/riesgos")
 
@@ -10,14 +12,16 @@ def lista():
     busqueda = request.args.get("q", "").strip()
     if filtro not in {"TODOS", "AL_DIA", "PROXIMA_A_VENCER", "ATRASADA", "PAGADA"}:
         filtro = "TODOS"
-    riesgos = obtener_riesgos(filtro)
-    if busqueda:
-        termino = busqueda.casefold()
-        riesgos = [
-            riesgo for riesgo in riesgos
-            if termino in riesgo["venta"].cliente.nombre.casefold()
-            or termino in riesgo["venta"].cliente.cedula.casefold()
-        ]
+    try:
+        pagina, por_pagina = obtener_pagina(request.args.get("page"))
+        riesgos, pagination = obtener_riesgos(
+            filtro, busqueda, pagina=pagina, por_pagina=por_pagina
+        )
+    except SQLAlchemyError:
+        flash("No fue posible cargar los riesgos. Intenta nuevamente.", "danger")
+        riesgos = []
+        pagination = None
     return render_template(
-        "riesgos/lista.html", riesgos=riesgos, filtro=filtro, busqueda=busqueda
+        "riesgos/lista.html", riesgos=riesgos, pagination=pagination,
+        filtro=filtro, busqueda=busqueda
     )

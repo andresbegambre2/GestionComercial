@@ -1,11 +1,13 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import or_
+from sqlalchemy.orm import selectinload
 
 from app.forms.venta_form import PagoVentaForm, VentaForm
 from app.models.cliente import Cliente
 from app.models.unidad import Unidad
 from app.services.venta_service import crear_venta, obtener_venta, obtener_ventas, registrar_pago
+from app.services.pagination_service import obtener_pagina
 
 
 venta_bp = Blueprint("ventas", __name__, url_prefix="/ventas")
@@ -17,13 +19,28 @@ def lista():
     tipo_pago = request.args.get("tipo_pago", "")
     estado = request.args.get("estado", "")
     from app.models.venta import Venta
-    consulta = Venta.query.join(Cliente)
-    if busqueda:
-        patron = f"%{busqueda}%"
-        consulta = consulta.filter(or_(Venta.numero.ilike(patron), Cliente.nombre.ilike(patron)))
-    if tipo_pago in {"CONTADO", "CREDITO"}: consulta = consulta.filter(Venta.tipo_pago == tipo_pago)
-    if estado in {"PENDIENTE", "PAGADA"}: consulta = consulta.filter(Venta.estado == estado)
-    return render_template("ventas/lista.html", ventas=consulta.order_by(Venta.fecha.desc(), Venta.id.desc()).all(), busqueda=busqueda, tipo_pago=tipo_pago, estado=estado)
+    try:
+        consulta = Venta.query.join(Cliente).options(selectinload(Venta.cliente))
+        if busqueda:
+            patron = f"%{busqueda}%"
+            consulta = consulta.filter(or_(Venta.numero.ilike(patron), Cliente.nombre.ilike(patron)))
+        if tipo_pago in {"CONTADO", "CREDITO"}:
+            consulta = consulta.filter(Venta.tipo_pago == tipo_pago)
+        if estado in {"PENDIENTE", "PAGADA"}:
+            consulta = consulta.filter(Venta.estado == estado)
+        pagina, por_pagina = obtener_pagina(request.args.get("page"))
+        ventas_paginadas = consulta.order_by(Venta.fecha.desc(), Venta.id.desc()).paginate(
+            page=pagina, per_page=por_pagina, error_out=False
+        )
+        ventas = ventas_paginadas.items
+    except SQLAlchemyError:
+        flash("No fue posible cargar las ventas. Intenta nuevamente.", "danger")
+        ventas = None
+        ventas_paginadas = None
+    return render_template(
+        "ventas/lista.html", ventas=ventas, pagination=ventas_paginadas,
+        busqueda=busqueda, tipo_pago=tipo_pago, estado=estado
+    )
 
 
 @venta_bp.route("/nueva", methods=["GET", "POST"])
