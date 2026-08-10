@@ -31,7 +31,7 @@ def create_app(test_config=None):
     db.init_app(app)
     migrate.init_app(app, db)
 
-    from app.models import Categoria, Cliente, Compra, DetalleCompra, DetalleVenta, PagoVenta, Producto, Unidad, Proveedor, Usuario, Venta
+    from app.models import Categoria, Cliente, Compra, DetalleCompra, DetalleVenta, DocumentoArchivo, FacturaFinal, GestionCobranza, PagoVenta, Producto, ReciboPago, Unidad, Proveedor, Usuario, Venta
 
     from app.routes.auth_routes import auth_bp
     app.register_blueprint(auth_bp)
@@ -68,6 +68,10 @@ def create_app(test_config=None):
 
     from app.routes.asistente_routes import asistente_bp
     app.register_blueprint(asistente_bp)
+    from app.routes.documento_routes import documento_bp
+    from app.routes.cobranza_routes import cobranza_bp
+    app.register_blueprint(documento_bp)
+    app.register_blueprint(cobranza_bp)
 
     @app.before_request
     def requerir_autenticacion():

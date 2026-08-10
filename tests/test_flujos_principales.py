@@ -24,6 +24,8 @@ from app.services.riesgo_service import calcular_estado_riesgo
 from app.services.riesgo_service import obtener_indicadores_riesgo, obtener_riesgos
 from app.services.pagination_service import obtener_pagina
 from app.services.venta_service import crear_venta, registrar_pago
+from app.services.documento_service import creditos_pagados_sin_factura, registrar_factura, registrar_recibo
+from app.services.cobranza_service import compromisos_hoy, registrar_gestion
 from app.services.asistente.consultas import ejecutar_consulta
 from app.services.asistente.dto import SolicitudConsulta
 from app.services.asistente import catalogo as catalogo_asistente
@@ -296,6 +298,19 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
 
         resumen.assert_called_once_with()
         self.assertEqual(resultado.datos["saldo_pendiente"], "123.45")
+
+    def test_documentos_y_cobranzas_registran_trazabilidad(self):
+        compra = crear_compra(self.proveedor.id, date.today(), None, [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500"}])
+        venta = crear_venta(self.cliente.id, date.today(), "CREDITO", "0", None, [compra.unidades[0].id], date.today() + timedelta(days=2))
+        pago = registrar_pago(venta.id, date.today(), "100")
+        recibo = registrar_recibo(pago.pagos[-1].id, "REC-1832", date.today())
+        gestion = registrar_gestion(venta.id, "LLAMADA", "COMPROMISO", compromiso="Pagar saldo", fecha_prometida=date.today())
+        self.assertEqual(recibo.saldo_anterior, Decimal("800"))
+        self.assertEqual(compromisos_hoy()[0].id, gestion.id)
+        registrar_pago(venta.id, date.today(), "700")
+        self.assertEqual(creditos_pagados_sin_factura()[0].id, venta.id)
+        factura = registrar_factura(venta.id, "FAC-1", date.today())
+        self.assertEqual(factura.venta_id, venta.id)
 
     def test_listados_admiten_busquedas_y_filtros(self):
         compra = crear_compra(

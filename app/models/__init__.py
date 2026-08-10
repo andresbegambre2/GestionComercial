@@ -9,3 +9,7 @@ from app.models.venta import Venta
 from app.models.detalle_venta import DetalleVenta
 from app.models.pago_venta import PagoVenta
 from app.models.usuario import Usuario
+from app.models.documento_archivo import DocumentoArchivo
+from app.models.recibo_pago import ReciboPago
+from app.models.factura_final import FacturaFinal
+from app.models.gestion_cobranza import GestionCobranza

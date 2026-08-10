@@ -11,6 +11,8 @@ from app.models.pago_venta import PagoVenta
 from app.models.unidad import Unidad
 from app.models.venta import Venta
 from app.services.cartera_service import consultar_creditos
+from app.services.cobranza_service import compromisos_pendientes, gestiones_cliente
+from app.services.documento_service import documentos_cliente
 
 
 def obtener_cliente_360(cliente_id, hoy=None, limite=5):
@@ -36,6 +38,9 @@ def obtener_cliente_360(cliente_id, hoy=None, limite=5):
             credito for credito in creditos_activos
             if credito["estado"] == "ATRASADA"
         ],
+        "documentos": documentos_cliente(cliente_id, limite=limite),
+        "gestiones_cobranza": gestiones_cliente(cliente_id, limite=limite),
+        "proximos_compromisos": compromisos_pendientes(cliente_id)[:limite],
     }
 
 
