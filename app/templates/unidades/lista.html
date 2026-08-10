@@ -3,6 +3,7 @@
 {% block title %}Unidades - Gestión Comercial{% endblock %}
 
 {% block content %}
+{% from "components/ui.html" import page_header %}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
 
@@ -23,9 +24,9 @@
 </div>
 
 
-<div class="card p-4">
+<div class="card p-4 list-card">
 
-    <form method="get" class="row g-2 align-items-end mb-4">
+    <form method="get" class="row g-2 align-items-end filter-bar">
         <div class="col-12 col-md-6">
             <label for="q" class="form-label">Número de serie</label>
             <input id="q" name="q" type="search" class="form-control" value="{{ busqueda }}" placeholder="Buscar por serie">
