@@ -8,9 +8,9 @@ from app import db
 from app.models.cliente import Cliente
 from app.models.pago_venta import PagoVenta
 from app.models.venta import Venta
+from app.services.cartera_estado_service import DIAS_PROXIMOS_VENCIMIENTO, calcular_estado_cartera
 from app.services.pagination_service import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 
-DIAS_PROXIMOS_VENCIMIENTO = 7
 ESTADOS_CARTERA = {"TODOS", "AL_DIA", "PROXIMA_A_VENCER", "ATRASADA", "PAGADA"}
 
 
@@ -219,13 +219,7 @@ def _convertir_credito(fila, hoy):
 
 
 def _estado_credito(venta, hoy):
-    if venta.saldo <= 0:
-        return "PAGADA", 0
-    if venta.fecha_vencimiento and venta.fecha_vencimiento < hoy:
-        return "ATRASADA", (hoy - venta.fecha_vencimiento).days
-    if venta.fecha_vencimiento and venta.fecha_vencimiento <= hoy + timedelta(days=DIAS_PROXIMOS_VENCIMIENTO):
-        return "PROXIMA_A_VENCER", 0
-    return "AL_DIA", 0
+    return calcular_estado_cartera(venta, hoy)
 
 
 def _normalizar_paginacion(pagina, por_pagina):

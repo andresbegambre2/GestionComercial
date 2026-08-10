@@ -58,7 +58,7 @@
                         {% endif %}
                     </td>
                     <td class="text-end table-actions">
-                        <a href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}" class="btn btn-outline-dark btn-sm" aria-label="Consultar cliente {{ cliente.nombre }}"><i class="bi bi-person-vcard"></i></a>
+                        <a href="{{ url_for('clientes.detalle', cliente_id=cliente.id) }}" class="btn btn-outline-dark btn-sm" aria-label="Consultar cliente {{ cliente.nombre }}"><i class="bi bi-person-vcard"></i></a>
                         <a href="{{ url_for('riesgos.lista', q=cliente.cedula) }}" class="btn btn-outline-dark btn-sm ms-1" aria-label="Consultar cartera de {{ cliente.nombre }}"><i class="bi bi-wallet2"></i></a>
                     </td>
                 </tr>

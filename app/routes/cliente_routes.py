@@ -11,6 +11,7 @@ from app.services.cliente_service import (
     obtener_clientes
 )
 from app.services.pagination_service import obtener_pagina
+from app.services.cliente_360_service import obtener_cliente_360
 
 
 cliente_bp = Blueprint(
@@ -111,3 +112,15 @@ def editar(cliente_id):
             return redirect(url_for("clientes.lista"))
 
     return render_template("clientes/formulario.html", form=form, cliente=cliente)
+
+
+@cliente_bp.route("/<int:cliente_id>/")
+def detalle(cliente_id):
+    try:
+        cliente_360 = obtener_cliente_360(cliente_id)
+    except SQLAlchemyError:
+        flash("No fue posible cargar la información del cliente. Intenta nuevamente.", "danger")
+        return redirect(url_for("clientes.lista"))
+    if cliente_360 is None:
+        return "Cliente no encontrado", 404
+    return render_template("clientes/detalle.html", cliente_360=cliente_360)

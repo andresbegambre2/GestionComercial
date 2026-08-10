@@ -147,6 +147,54 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         self.assertEqual(len(cliente_360["abonos_recientes"]), 2)
         self.assertEqual(cliente_360["atrasos"][0]["venta"].id, venta.id)
 
+    def test_cliente_360_muestra_resumen_y_cliente_inexistente(self):
+        compra = crear_compra(
+            self.proveedor.id, date.today(), None,
+            [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500"}],
+        )
+        venta = crear_venta(
+            self.cliente.id, date.today(), "CREDITO", "100", None,
+            [compra.unidades[0].id], date.today() + timedelta(days=5),
+        )
+        cliente_web = self._cliente_autenticado()
+
+        respuesta = cliente_web.get(f"/clientes/{self.cliente.id}/")
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn(b"CLIENTE 360", respuesta.data)
+        self.assertIn(venta.numero.encode(), respuesta.data)
+        self.assertIn(b"Saldo pendiente", respuesta.data)
+        self.assertEqual(cliente_web.get("/clientes/999999/").status_code, 404)
+
+    def test_creditos_y_riesgos_exponen_cartera_enriquecida(self):
+        hoy = date.today()
+        compra = crear_compra(
+            self.proveedor.id, hoy, None,
+            [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500"}],
+        )
+        venta = crear_venta(
+            self.cliente.id, hoy - timedelta(days=3), "CREDITO", "100", None,
+            [compra.unidades[0].id], hoy - timedelta(days=1),
+        )
+        registrar_pago(venta.id, hoy, "50")
+        cliente_web = self._cliente_autenticado()
+
+        creditos = cliente_web.get(
+            f"/creditos/?q={self.cliente.cedula}&estado=PENDIENTE"
+            f"&riesgo=ATRASADA&vencimiento_desde={(hoy - timedelta(days=2)).isoformat()}"
+            f"&vencimiento_hasta={hoy.isoformat()}&page=1"
+        )
+        riesgos = cliente_web.get(
+            f"/riesgos/?q={self.cliente.cedula}&estado=ATRASADA&page=1"
+        )
+
+        self.assertEqual(creditos.status_code, 200)
+        self.assertIn(b"Abonado", creditos.data)
+        self.assertIn(venta.numero.encode(), creditos.data)
+        self.assertIn(b"150", creditos.data)
+        self.assertEqual(riesgos.status_code, 200)
+        self.assertIn(venta.numero.encode(), riesgos.data)
+
     def test_listados_admiten_busquedas_y_filtros(self):
         compra = crear_compra(
             self.proveedor.id, date.today(), None,
