@@ -1,10 +1,15 @@
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, jsonify, render_template, request
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.services.asistente import ejecutar_consulta, interpretar_consulta
 
 
 asistente_bp = Blueprint("asistente", __name__, url_prefix="/asistente")
+
+
+@asistente_bp.get("/")
+def inicio():
+    return render_template("asistente/index.html")
 
 
 @asistente_bp.post("/consulta")

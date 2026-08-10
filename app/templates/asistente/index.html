@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Asistente - Gestión Comercial{% endblock %}
+{% block content %}
+{% from "components/ui.html" import page_header %}
+{{ page_header('CONSULTAS', 'Asistente', 'Consulta información del negocio de forma rápida y clara.') }}
+<section class="assistant-shell" data-assistant data-endpoint="{{ request.script_root }}/asistente/consulta" aria-label="Conversación con el asistente">
+    <div class="assistant-conversation" id="assistant-conversation" role="log" aria-live="polite" aria-relevant="additions text" tabindex="0">
+        <article class="assistant-message assistant-message-system"><div class="assistant-avatar" aria-hidden="true"><i class="bi bi-chat-square-text"></i></div><div class="assistant-bubble"><p class="mb-0">Hola. Puedes consultar la información disponible de clientes, cartera, ventas e inventario.</p></div></article>
+    </div>
+    <div class="assistant-suggestions" aria-label="Consultas sugeridas"><span class="section-kicker">CONSULTAS FRECUENTES</span><div class="assistant-suggestion-list">{% for sugerencia in ['¿Cuánto dinero está pendiente por cobrar?', 'Clientes vencidos', 'Créditos que vencen esta semana', 'Resumen del negocio', 'Inventario disponible'] %}<button type="button" class="assistant-suggestion" data-assistant-suggestion="{{ sugerencia }}">{{ sugerencia }}</button>{% endfor %}</div></div>
+    <form class="assistant-composer" id="assistant-form" novalidate><label class="visually-hidden" for="assistant-input">Escribe una consulta</label><textarea id="assistant-input" class="form-control" rows="1" maxlength="500" placeholder="Escribe una consulta…" aria-describedby="assistant-help"></textarea><button type="submit" class="btn btn-dark assistant-send" aria-label="Enviar consulta"><i class="bi bi-send" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Enviar</span></button><div class="assistant-composer-footer" id="assistant-help">Presiona Enter para enviar; Shift + Enter para una nueva línea.</div></form>
+    <div class="assistant-status visually-hidden" id="assistant-status" role="status"></div>
+</section>
+{% endblock %}
+{% block page_scripts %}<script src="{{ url_for('static', filename='js/asistente.js') }}"></script>{% endblock %}

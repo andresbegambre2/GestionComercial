@@ -200,7 +200,7 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
 
     def test_asistente_consulta_catalogo_y_no_modifica_datos(self):
         hoy = date.today()
-        cliente_juan = Cliente(cedula="987654", nombre="Juan Perez", activo=True)
+        cliente_juan = Cliente(cedula="987654", nombre="Juan Pérez", activo=True)
         db.session.add(cliente_juan)
         db.session.commit()
         compra = crear_compra(
@@ -217,8 +217,12 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         )
         registrar_pago(vencida.id, hoy, "50")
         cliente_web = self._cliente_autenticado()
+        vista_asistente = cliente_web.get("/asistente/")
         ventas_antes = Venta.query.count()
         saldo_antes = vencida.saldo + proxima.saldo
+
+        self.assertEqual(vista_asistente.status_code, 200)
+        self.assertIn(b"data-assistant", vista_asistente.data)
 
         consultas = [
             ("Cuánto dinero me deben", "resumen_cartera"),
@@ -230,6 +234,7 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
             ("Cuánto ha abonado Juan Perez", "cliente_cartera"),
             ("Créditos activos de Juan Perez", "creditos"),
             ("Qué compró Juan Perez", "adquisiciones"),
+            ("Qué compró Juan Pérez", "adquisiciones"),
             ("Ventas recientes", "ventas"),
             ("Cuántas unidades tengo disponibles", "inventario"),
             ("Buscar cliente 987654", "clientes"),

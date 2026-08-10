@@ -1,4 +1,6 @@
-from sqlalchemy import or_
+import unicodedata
+
+from sqlalchemy import func, or_
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import db
@@ -84,10 +86,27 @@ def buscar_clientes(termino, limite=10):
     termino = (termino or "").strip()
     if not termino:
         return []
-    patron = f"%{termino}%"
+    patron = f"%{_normalizar_texto(termino)}%"
     return Cliente.query.filter(
-        or_(Cliente.nombre.ilike(patron), Cliente.cedula.ilike(patron))
+        or_(_nombre_normalizado().ilike(patron), Cliente.cedula.ilike(f"%{termino}%"))
     ).order_by(Cliente.nombre.asc()).limit(limite).all()
+
+
+def _nombre_normalizado():
+    nombre = Cliente.nombre
+    for caracteres, reemplazo in (
+        ("áàäâÁÀÄÂ", "a"), ("éèëêÉÈËÊ", "e"),
+        ("íìïîÍÌÏÎ", "i"), ("óòöôÓÒÖÔ", "o"),
+        ("úùüûÚÙÜÛ", "u"), ("ñÑ", "n"),
+    ):
+        for caracter in caracteres:
+            nombre = func.replace(nombre, caracter, reemplazo)
+    return func.lower(nombre)
+
+
+def _normalizar_texto(texto):
+    texto = unicodedata.normalize("NFKD", texto)
+    return "".join(caracter for caracter in texto if not unicodedata.combining(caracter)).lower()
 
 
 def _obtener_cedula(valor):
