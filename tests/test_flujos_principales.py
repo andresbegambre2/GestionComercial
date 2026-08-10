@@ -170,6 +170,7 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertIn(b"Cliente paginado 21", respuesta.data)
         self.assertNotIn(b"Cliente paginado 01", respuesta.data)
+        self.assertIn(b"page=1", respuesta.data)
 
     def test_paginacion_normaliza_parametros_invalidos(self):
         self.assertEqual(obtener_pagina("invalida"), (1, 20))
