@@ -1,0 +1,12 @@
+<div class="assistant-float" data-assistant-root data-endpoint="{{ url_for('asistente.consulta') }}" data-state="idle">
+    <button class="assistant-mascot" type="button" aria-label="Abrir asistente" aria-expanded="false" aria-controls="assistant-panel">
+        <span class="assistant-mascot-orbit" aria-hidden="true"></span><span class="assistant-mascot-face" aria-hidden="true"><i class="bi bi-chat-dots-fill"></i></span><span class="assistant-mascot-status" aria-hidden="true"></span>
+    </button>
+    <section class="assistant-panel" id="assistant-panel" aria-labelledby="assistant-panel-title" hidden>
+        <header class="assistant-panel-header"><div class="assistant-panel-identity"><span class="assistant-panel-mark" aria-hidden="true"><i class="bi bi-chat-dots-fill"></i></span><div><h2 id="assistant-panel-title">Asistente</h2><p id="assistant-panel-state">Listo para consultar</p></div></div><div class="assistant-panel-actions"><button type="button" class="btn btn-sm btn-link" data-assistant-clear aria-label="Limpiar conversación" title="Limpiar conversación"><i class="bi bi-trash3"></i></button><button type="button" class="btn btn-sm btn-link" data-assistant-close aria-label="Cerrar asistente"><i class="bi bi-x-lg"></i></button></div></header>
+        <div class="assistant-panel-conversation" data-assistant-conversation role="log" aria-live="polite" aria-relevant="additions text" tabindex="0"></div>
+        <div class="assistant-panel-suggestions" data-assistant-suggestions aria-label="Consultas sugeridas"><span>Consultas frecuentes</span><div>{% for sugerencia in ['¿Cuánto dinero está pendiente por cobrar?', 'Clientes vencidos', 'Créditos que vencen esta semana', 'Resumen del negocio', 'Inventario disponible'] %}<button type="button" data-assistant-suggestion="{{ sugerencia }}">{{ sugerencia }}</button>{% endfor %}</div></div>
+        <form class="assistant-panel-composer" data-assistant-form novalidate><label class="visually-hidden" for="assistant-float-input">Escribe una consulta</label><textarea id="assistant-float-input" class="form-control" rows="1" maxlength="500" placeholder="Escribe una consulta…" aria-describedby="assistant-float-help"></textarea><button type="submit" class="btn btn-dark" aria-label="Enviar consulta"><i class="bi bi-send"></i></button><small id="assistant-float-help">Enter para enviar · Shift + Enter para una nueva línea</small></form>
+        <div class="assistant-panel-status visually-hidden" data-assistant-status role="status"></div>
+    </section>
+</div>
