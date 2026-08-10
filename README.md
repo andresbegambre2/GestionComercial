@@ -1,44 +1,91 @@
-# GestionComercial
+# Gestión Comercial
 
-Aplicación web para gestionar clientes, inventario, compras, ventas, cartera y documentación física de una operación comercial.
+Aplicación web para gestionar las operaciones de un negocio de muebles y electrodomésticos.
+
+Permite llevar el control de clientes, productos, inventario, ventas de contado y crédito, abonos, cartera y documentos físicos como recibos y facturas.
+
+## Demo
+
+🌐 **[Ver aplicación desplegada](https://gestioncomercial.onrender.com/)**
+
+La aplicación requiere autenticación. Las credenciales de demostración están disponibles bajo solicitud.
+
+> Al estar desplegada en un servicio gratuito, el primer acceso puede tardar unos segundos.
+
+## Vista general
+
+![Panel principal](docs/images/dashboard.png)
+
+El panel principal permite consultar rápidamente ventas, saldo pendiente, inventario disponible y estado de la cartera.
+
+## Cliente 360
+
+![Cliente 360](docs/images/cliente360.png)
+
+Cada cliente cuenta con una vista general de sus compras, créditos, abonos, saldo pendiente y documentos.
+
+## Cartera
+
+![Cartera](docs/images/atrasosCartera.png)
+
+Los créditos se clasifican según su estado para identificar próximos vencimientos y atrasos.
+
+## Recibos y facturas
+
+![Documentos](docs/images/registroAbono.png)
+
+Los recibos y facturas continúan manejándose físicamente. El sistema registra su número y permite guardar una foto o PDF como respaldo.
+
+## Asistente
+
+![Asistente](docs/images/chatbot.png)
+
+La aplicación incluye un asistente para realizar consultas rápidas sobre clientes, cartera, ventas e inventario.
 
 ## Funcionalidades
 
-- Clientes con ficha Cliente 360, historial comercial, cartera y cobranzas.
-- Productos, categorías, proveedores, compras, unidades e inventario.
-- Ventas de contado y crédito, abonos y seguimiento de riesgos.
-- Recibos físicos y facturas finales con adjuntos JPG, PNG o PDF opcionales.
-- Consultas internas de cartera, clientes, ventas e inventario.
+- Gestión de clientes
+- Productos, categorías e inventario
+- Proveedores y compras
+- Ventas de contado y crédito
+- Registro de abonos
+- Control de cartera y vencimientos
+- Cliente 360
+- Seguimiento de cobranzas
+- Recibos y facturas físicas
+- Adjuntos en JPG, PNG y PDF
+- Panel con indicadores
+- Asistente de consultas
+- Inicio de sesión
 
-Los documentos físicos son el respaldo principal. Los archivos digitales son adjuntos opcionales y se almacenan fuera de la base de datos.
+## Tecnologías
 
-## Tecnología
+- Python
+- Flask
+- PostgreSQL
+- SQLAlchemy
+- HTML, CSS y JavaScript
+- Bootstrap
+- Jinja2
+- Render
 
-Python, Flask, SQLAlchemy, Flask-Migrate, Flask-WTF, PostgreSQL, Jinja, Bootstrap, Pillow y pypdf.
-
-## Instalación
+## Ejecutar localmente
 
 ```bash
+git clone https://github.com/andresbegambre2/GestionComercial.git
+cd GestionComercial
+
 python -m venv .venv
-.venv\\Scripts\\activate
+.venv\Scripts\activate
+
 pip install -r requirements.txt
-```
-
-Configure `DATABASE_URL`, `SECRET_KEY`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `APP_ENV`, `DOCUMENT_STORAGE_PATH` y `DOCUMENT_MAX_UPLOAD_BYTES`. En producción use una `SECRET_KEY` segura, almacenamiento persistente y un servidor WSGI como Gunicorn.
-
-## Base de datos y ejecución
-
-```bash
 flask --app run.py db upgrade
 flask --app run.py run
 ```
 
-La revisión actual es `a1b2c3d4e5f6`. Ejecute las migraciones durante el despliegue.
+La conexión a PostgreSQL y la clave de Flask deben configurarse mediante variables de entorno.
 
-## Estructura
+## Autor
 
-`app/` contiene rutas, formularios, modelos y servicios; `migrations/` contiene Alembic; `tests/` contiene pruebas automatizadas.
-
-## Estado
-
-Incluye los flujos principales de operación, cartera, trazabilidad documental y consultas internas.
+**Andrés Begambre**  
+Estudiante de Ingeniería de Sistemas
