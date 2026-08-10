@@ -10,6 +10,7 @@ from app.services.cliente_service import (
     obtener_cliente,
     obtener_clientes
 )
+from app.services.pagination_service import obtener_pagina
 
 
 cliente_bp = Blueprint(
@@ -32,15 +33,23 @@ def lista():
                     Cliente.cedula.ilike(patron),
                 )
             )
-        clientes = consulta.order_by(Cliente.nombre.asc()).all()
+        pagina, por_pagina = obtener_pagina(request.args.get("page"))
+        clientes_paginados = consulta.order_by(Cliente.nombre.asc()).paginate(
+            page=pagina, per_page=por_pagina, error_out=False
+        )
+        clientes = clientes_paginados.items
     except SQLAlchemyError:
         flash(
             "No fue posible cargar los clientes. Intenta nuevamente.",
             "danger"
         )
-        clientes = []
+        clientes = None
+        clientes_paginados = None
 
-    return render_template("clientes/lista.html", clientes=clientes, busqueda=busqueda)
+    return render_template(
+        "clientes/lista.html", clientes=clientes, pagination=clientes_paginados,
+        busqueda=busqueda
+    )
 
 
 @cliente_bp.route("/nuevo", methods=["GET", "POST"])

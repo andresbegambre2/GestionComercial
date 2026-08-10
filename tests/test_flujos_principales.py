@@ -14,6 +14,8 @@ from app.models.proveedor import Proveedor
 from app.models.venta import Venta
 from app.services.compra_service import crear_compra
 from app.services.riesgo_service import calcular_estado_riesgo
+from app.services.riesgo_service import obtener_indicadores_riesgo, obtener_riesgos
+from app.services.pagination_service import obtener_pagina
 from app.services.venta_service import crear_venta, registrar_pago
 
 
@@ -77,6 +79,33 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         venta.saldo = Decimal("0")
         self.assertEqual(calcular_estado_riesgo(venta, hoy)[0], "PAGADA")
 
+    def test_riesgos_filtran_en_consulta_y_calculan_indicadores(self):
+        hoy = date.today()
+        atrasada = Venta(
+            numero="V-RIESGO-001", fecha=hoy, cliente_id=self.cliente.id,
+            tipo_pago="CREDITO", total=Decimal("800"), saldo=Decimal("500"),
+            estado="PENDIENTE", fecha_vencimiento=hoy - timedelta(days=2),
+        )
+        proxima = Venta(
+            numero="V-RIESGO-002", fecha=hoy, cliente_id=self.cliente.id,
+            tipo_pago="CREDITO", total=Decimal("600"), saldo=Decimal("600"),
+            estado="PENDIENTE", fecha_vencimiento=hoy + timedelta(days=3),
+        )
+        db.session.add_all([atrasada, proxima])
+        db.session.commit()
+
+        riesgos, paginacion = obtener_riesgos(
+            "ATRASADA", "123456", pagina=1, por_pagina=20, hoy=hoy
+        )
+        indicadores = obtener_indicadores_riesgo(hoy)
+
+        self.assertEqual(paginacion.total, 1)
+        self.assertEqual([riesgo["venta"].id for riesgo in riesgos], [atrasada.id])
+        self.assertEqual(indicadores["clientes_atrasados"], 1)
+        self.assertEqual(indicadores["ventas_atrasadas"], 1)
+        self.assertEqual(indicadores["cartera_vencida"], Decimal("500"))
+        self.assertEqual(indicadores["pagos_proximos"], 1)
+
     def test_listados_admiten_busquedas_y_filtros(self):
         compra = crear_compra(
             self.proveedor.id, date.today(), None,
@@ -123,6 +152,29 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
             respuesta = cliente.get(url)
             self.assertEqual(respuesta.status_code, 200, url)
             self.assertNotIn(venta.numero.encode(), respuesta.data, url)
+
+    def test_listado_clientes_pagina_y_conserva_la_busqueda(self):
+        clientes = [
+            Cliente(
+                cedula=f"9{indice:05d}",
+                nombre=f"Cliente paginado {indice:02d}",
+                activo=True,
+            )
+            for indice in range(1, 22)
+        ]
+        db.session.add_all(clientes)
+        db.session.commit()
+
+        respuesta = self._cliente_autenticado().get("/clientes/?q=paginado&page=2")
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn(b"Cliente paginado 21", respuesta.data)
+        self.assertNotIn(b"Cliente paginado 01", respuesta.data)
+
+    def test_paginacion_normaliza_parametros_invalidos(self):
+        self.assertEqual(obtener_pagina("invalida"), (1, 20))
+        self.assertEqual(obtener_pagina("0"), (1, 20))
+        self.assertEqual(obtener_pagina("3", 500), (3, 100))
 
     def test_autenticacion_protege_las_rutas_internas(self):
         cliente = self.app.test_client()
