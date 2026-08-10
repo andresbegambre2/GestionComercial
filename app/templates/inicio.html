@@ -3,6 +3,10 @@
 {% block title %}Inicio - Gestión Comercial{% endblock %}
 
 {% block content %}
+{% from "components/ui.html" import page_header %}
+{% set actions %}<a href="{{ url_for('compras.nueva') }}" class="btn btn-outline-dark"><i class="bi bi-cart-plus me-1"></i>Nueva compra</a><a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark"><i class="bi bi-plus-lg me-1"></i>Nueva venta</a>{% endset %}
+{{ page_header('VISIÓN GENERAL', 'Panel operativo', 'Resumen del negocio y accesos a las tareas del día.', actions) }}
+<!--
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <div class="section-kicker mb-1">VISIÓN GENERAL</div><h1 class="page-title h2 mb-1">Panel operativo</h1>
@@ -13,6 +17,7 @@
         <a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark"><i class="bi bi-plus-lg me-1"></i>Nueva venta</a>
     </div>
 </div>
+-->
 
 <div class="row g-4 mb-4">
     <div class="col-md-6 col-xl-3"><div class="card stat-card p-4 h-100"><div class="d-flex justify-content-between"><div><div class="section-kicker">UNIDADES DISPONIBLES</div><div class="fs-2 fw-bold mt-1">{{ resumen.unidades_disponibles }}</div></div><span class="stat-icon stat-success"><i class="bi bi-boxes"></i></span></div><a class="small text-decoration-none mt-3" href="{{ url_for('unidades.lista') }}">Ver inventario <i class="bi bi-arrow-right"></i></a></div></div>

@@ -1,227 +1,54 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>
-        {% block title %}
-            Gestión Comercial
-        {% endblock %}
-    </title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-        rel="stylesheet"
-    >
-
-    <style>
-
-        :root { --gc-primary: #173b63; --gc-primary-dark: #102b49; --gc-success: #198754; --gc-danger: #c0392b; --gc-warning: #b7791f; --gc-info: #2374ab; --gc-surface: #ffffff; --gc-bg: #f4f7fb; --gc-border: #e5eaf1; --gc-muted: #64748b; }
-        body { background: var(--gc-bg); color: #1e293b; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-        .navbar { background: linear-gradient(120deg, var(--gc-primary-dark), var(--gc-primary)); box-shadow: 0 2px 12px rgba(15, 41, 70, .18); }
-        .navbar-brand { font-weight: 750; letter-spacing: .2px; }
-        .brand-mark { display: inline-grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: rgba(255,255,255,.16); }
-        .nav-link { color: rgba(255,255,255,.78) !important; border-radius: 8px; font-size: .9rem; padding: .52rem .7rem !important; }
-        .nav-link:hover, .nav-link.active { color: #fff !important; background: rgba(255,255,255,.16); }
-        .page-container { max-width: 1240px; margin: 32px auto 48px; padding: 0 20px; }
-        .card { border: 1px solid var(--gc-border); border-radius: 14px; box-shadow: 0 3px 14px rgba(15, 23, 42, .045); }
-        .card:hover { box-shadow: 0 7px 22px rgba(15, 23, 42, .07); }
-        .btn { border-radius: 8px; font-weight: 600; }
-        .btn-dark { background: var(--gc-primary); border-color: var(--gc-primary); }
-        .btn-dark:hover { background: var(--gc-primary-dark); border-color: var(--gc-primary-dark); }
-        .btn-success { background: var(--gc-success); border-color: var(--gc-success); }
-        .btn-outline-dark { color: var(--gc-primary); border-color: #b9c9dc; }
-        .btn-outline-dark:hover { background: var(--gc-primary); border-color: var(--gc-primary); }
-        .table { vertical-align: middle; --bs-table-hover-bg: #f1f6fb; }
-        .table thead th { background: #f8fafc; color: var(--gc-muted); font-size: .75rem; letter-spacing: .045em; font-weight: 700; text-transform: uppercase; border-bottom-width: 1px; padding: .85rem .75rem; }
-        .table tbody td { border-color: #edf1f5; padding: .85rem .75rem; }
-        .badge { font-weight: 650; letter-spacing: .02em; padding: .45em .62em; }
-        .text-bg-warning { background: #f4c56a !important; color: #573b06 !important; }
-        .text-bg-secondary { background: #64748b !important; }
-        .form-control, .form-select { border-color: #cfd8e3; border-radius: 8px; padding: .6rem .75rem; }
-        .form-control:focus, .form-select:focus { border-color: #6d9ac5; box-shadow: 0 0 0 .2rem rgba(35,116,171,.13); }
-        .form-label { font-weight: 650; color: #334155; margin-bottom: .4rem; }
-        .alert { border: 0; border-radius: 10px; }
-        .page-title { font-weight: 750; color: #163b63; }
-        .stat-card { position: relative; overflow: hidden; }
-        .stat-icon { width: 46px; height: 46px; display: inline-grid; place-items: center; border-radius: 12px; font-size: 1.3rem; }
-        .stat-primary { color: var(--gc-primary); background: #e7f0f9; } .stat-success { color: var(--gc-success); background: #e7f6ee; } .stat-warning { color: var(--gc-warning); background: #fff4dc; } .stat-info { color: var(--gc-info); background: #e6f3fa; }
-        .section-kicker { color: var(--gc-muted); font-size: .74rem; font-weight: 750; letter-spacing: .07em; }
-        @media (max-width: 991.98px) {
-            .page-container { margin-top: 24px; }
-            .navbar-nav { padding: .75rem 0; }
-            .navbar-nav .nav-link { padding: .65rem .75rem !important; }
-        }
-        @media (max-width: 767.98px) {
-            .page-container { margin: 18px auto 32px; padding: 0 12px; }
-            .navbar > .container { padding-left: 12px; padding-right: 12px; }
-            .navbar-brand { font-size: .95rem; min-width: 0; }
-            .navbar-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-            .page-container > .d-flex.justify-content-between,
-            .page-container .card > .d-flex.justify-content-between {
-                align-items: stretch !important;
-                flex-direction: column;
-                gap: .75rem;
-            }
-            .page-container > .d-flex.justify-content-between > .d-flex,
-            .page-container .card > .d-flex.justify-content-between > .d-flex,
-            .page-container .d-flex.gap-2 { flex-wrap: wrap; }
-            .page-container > .d-flex.justify-content-between > .d-flex .btn,
-            .page-container .card > .d-flex.justify-content-between > .d-flex .btn { flex: 1 1 auto; }
-            .card.p-4 { padding: 1rem !important; }
-            .card-body { padding: 1rem; }
-            .table-responsive { margin-left: -1rem; margin-right: -1rem; padding-left: 1rem; padding-right: 1rem; }
-            .table { min-width: 640px; }
-            .table th, .table td { white-space: nowrap; }
-            .btn-group { display: flex; flex-wrap: wrap; gap: .4rem; }
-            .btn-group > .btn { border-radius: 8px !important; flex: 1 0 auto; }
-            .stat-card .fs-2, .stat-card .fs-3, .fs-3.fw-bold { font-size: 1.5rem !important; overflow-wrap: anywhere; }
-            .section-kicker { font-size: .68rem; }
-            .form-control, .form-select { min-height: 42px; }
-        }
-
-    </style>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173b63">
+    <title>{% block title %}Gestión Comercial{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
 </head>
-
-
 <body>
-
-
-    <!-- NAVBAR -->
-
-    {% if session.get('usuario_id') %}
-    <nav class="navbar navbar-dark navbar-expand-lg">
-
-        <div class="container">
-
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('inicio') }}">
-                <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span><span>Gestión Comercial</span>
-            </a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
-
-            <div class="collapse navbar-collapse" id="menuPrincipal">
-            <div class="navbar-nav ms-lg-auto gap-lg-1">
-
-                <a href="{{ url_for('inicio') }}" class="nav-link {% if request.endpoint == 'inicio' %}active{% endif %}"><i class="bi bi-house me-1"></i>Inicio</a>
-
-                <a
-                    href="{{ url_for('productos.lista') }}"
-                    class="nav-link {% if request.endpoint and request.endpoint.startswith('productos.') %}active{% endif %}"
-                >
-                    <i class="bi bi-box-seam me-1"></i>Productos
-                </a>
-
-                <a href="{{ url_for('unidades.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('unidades.') %}active{% endif %}">
-                    <i class="bi bi-boxes me-1"></i>Inventario
-                </a>
-
-                <a
-                    href="{{ url_for('categorias.lista') }}"
-                    class="nav-link {% if request.endpoint and request.endpoint.startswith('categorias.') %}active{% endif %}"
-                >
-                    <i class="bi bi-tags me-1"></i>Categorías
-                </a>
-
-                <a href="{{ url_for('proveedores.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('proveedores.') %}active{% endif %}">
-                    <i class="bi bi-truck me-1"></i>Proveedores
-                </a>
-
-                <a href="{{ url_for('compras.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('compras.') %}active{% endif %}">
-                    <i class="bi bi-cart3 me-1"></i>Compras
-                </a>
-
-                <a href="{{ url_for('clientes.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('clientes.') %}active{% endif %}">
-                    <i class="bi bi-people me-1"></i>Clientes
-                </a>
-
-                <a href="{{ url_for('ventas.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('ventas.') %}active{% endif %}">
-                    <i class="bi bi-cash-stack me-1"></i>Ventas
-                </a>
-
-                <a href="{{ url_for('creditos.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('creditos.') %}active{% endif %}">
-                    <i class="bi bi-credit-card me-1"></i>Créditos
-                </a>
-
-                <a href="{{ url_for('riesgos.lista') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('riesgos.') %}active{% endif %}">
-                    <i class="bi bi-exclamation-triangle me-1"></i>Riesgos
-                </a>
-
-                <a href="{{ url_for('reportes.resumen') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('reportes.') %}active{% endif %}">
-                    <i class="bi bi-bar-chart-line me-1"></i>Reportes
-                </a>
-
-                <form method="post" action="{{ url_for('auth.logout') }}" class="d-flex align-items-center ms-lg-2">
-                    <button class="nav-link border-0 bg-transparent text-start w-100" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Salir</button>
-                </form>
-
-            </div></div>
-
+{% if session.get('usuario_id') %}
+<a class="skip-link" href="#contenido-principal">Saltar al contenido</a>
+<nav class="navbar navbar-expand-lg navbar-dark gc-navbar" aria-label="Navegación principal">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('inicio') }}">
+            <span class="brand-mark" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span><span>Gestión Comercial</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav ms-lg-auto align-items-lg-center gap-lg-1">
+                <li class="nav-item"><a href="{{ url_for('inicio') }}" class="nav-link {% if request.endpoint == 'inicio' %}active{% endif %}"><i class="bi bi-house me-1"></i>Inicio</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if request.endpoint and (request.endpoint.startswith('ventas.') or request.endpoint.startswith('compras.') or request.endpoint.startswith('unidades.')) %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-arrow-left-right me-1"></i>Operación</a>
+                    <ul class="dropdown-menu dropdown-menu-lg-end"><li><h6 class="dropdown-header">OPERACIÓN DIARIA</h6></li><li><a class="dropdown-item" href="{{ url_for('ventas.lista') }}"><i class="bi bi-cash-stack"></i>Ventas</a></li><li><a class="dropdown-item" href="{{ url_for('compras.lista') }}"><i class="bi bi-cart3"></i>Compras</a></li><li><a class="dropdown-item" href="{{ url_for('unidades.lista') }}"><i class="bi bi-boxes"></i>Inventario</a></li></ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if request.endpoint and (request.endpoint.startswith('creditos.') or request.endpoint.startswith('riesgos.')) %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-wallet2 me-1"></i>Cartera</a>
+                    <ul class="dropdown-menu dropdown-menu-lg-end"><li><h6 class="dropdown-header">SEGUIMIENTO DE COBROS</h6></li><li><a class="dropdown-item" href="{{ url_for('creditos.lista') }}"><i class="bi bi-credit-card"></i>Créditos</a></li><li><a class="dropdown-item" href="{{ url_for('riesgos.lista') }}"><i class="bi bi-exclamation-triangle"></i>Riesgos</a></li></ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if request.endpoint and (request.endpoint.startswith('productos.') or request.endpoint.startswith('categorias.') or request.endpoint.startswith('clientes.') or request.endpoint.startswith('proveedores.')) %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-collection me-1"></i>Catálogos</a>
+                    <ul class="dropdown-menu dropdown-menu-lg-end"><li><h6 class="dropdown-header">INFORMACIÓN MAESTRA</h6></li><li><a class="dropdown-item" href="{{ url_for('productos.lista') }}"><i class="bi bi-box-seam"></i>Productos</a></li><li><a class="dropdown-item" href="{{ url_for('categorias.lista') }}"><i class="bi bi-tags"></i>Categorías</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="{{ url_for('clientes.lista') }}"><i class="bi bi-people"></i>Clientes</a></li><li><a class="dropdown-item" href="{{ url_for('proveedores.lista') }}"><i class="bi bi-truck"></i>Proveedores</a></li></ul>
+                </li>
+                <li class="nav-item"><a href="{{ url_for('reportes.resumen') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('reportes.') %}active{% endif %}"><i class="bi bi-bar-chart-line me-1"></i>Análisis</a></li>
+                <li class="nav-item dropdown ms-lg-2"><a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-person-circle me-1"></i><span class="d-lg-none">Sesión</span></a><ul class="dropdown-menu dropdown-menu-lg-end"><li><span class="dropdown-item-text small text-muted">Sesión activa{% if session.get('usuario_nombre') %}<br><strong class="text-dark">{{ session.get('usuario_nombre') }}</strong>{% endif %}</span></li><li><hr class="dropdown-divider"></li><li><form method="post" action="{{ url_for('auth.logout') }}"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right"></i>Cerrar sesión</button></form></li></ul></li>
+            </ul>
         </div>
-
-    </nav>
-    {% endif %}
-
-
-    <!-- CONTENIDO -->
-
-    <main class="page-container">
-
-
-        <!-- MENSAJES -->
-
-        {% with mensajes = get_flashed_messages(with_categories=true) %}
-
-            {% for categoria, mensaje in mensajes %}
-
-                <div
-                    class="alert alert-{{ categoria }} alert-dismissible fade show"
-                    role="alert"
-                >
-
-                    {{ mensaje }}
-
-                    <button
-                        type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                    ></button>
-
-                </div>
-
-            {% endfor %}
-
-        {% endwith %}
-
-
-        <!-- CONTENIDO DE CADA PÁGINA -->
-
-        {% block content %}
-        {% endblock %}
-
-
-    </main>
-
-
-    <!-- BOOTSTRAP -->
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    ></script>
-
-
+    </div>
+</nav>
+{% endif %}
+<main id="contenido-principal" class="page-container" tabindex="-1">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensaje in mensajes %}
+            <div class="alert alert-{{ categoria }} alert-dismissible fade show gc-alert" role="alert"><i class="bi {% if categoria == 'success' %}bi-check-circle{% elif categoria == 'danger' %}bi-exclamation-octagon{% elif categoria == 'warning' %}bi-exclamation-triangle{% else %}bi-info-circle{% endif %} me-2" aria-hidden="true"></i>{{ mensaje }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>
+        {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
-
 </html>

@@ -1,0 +1,7 @@
+{% macro page_header(kicker, title, description, actions='') -%}
+<div class="page-header"><div>{% if kicker %}<div class="section-kicker mb-1">{{ kicker }}</div>{% endif %}<h1 class="page-title h2 mb-1">{{ title }}</h1>{% if description %}<p class="text-muted mb-0">{{ description }}</p>{% endif %}</div>{% if actions %}<div class="page-header-actions">{{ actions|safe }}</div>{% endif %}</div>
+{%- endmacro %}
+{% macro empty_state(icon, title, description, action='') -%}
+<div class="empty-state"><div class="empty-state-icon"><i class="bi {{ icon }}" aria-hidden="true"></i></div><h5 class="mb-2">{{ title }}</h5><p class="text-muted mb-3">{{ description }}</p>{% if action %}{{ action|safe }}{% endif %}</div>
+{%- endmacro %}
+{% macro field_errors(field) -%}{% for error in field.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}{%- endmacro %}
