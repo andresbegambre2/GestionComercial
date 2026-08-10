@@ -83,9 +83,9 @@ def nuevo_pago(venta_id):
     form = PagoVentaForm()
     if form.validate_on_submit():
         try:
-            venta = registrar_pago(venta.id, form.fecha.data, form.valor.data, form.observaciones.data)
+            pago = registrar_pago(venta.id, form.fecha.data, form.valor.data, form.observaciones.data, devolver_pago=True)
             registrar_recibo(
-                venta.pagos[-1].id, form.numero_recibo.data, form.fecha.data,
+                pago.id, form.numero_recibo.data, form.fecha.data,
                 form.archivo_recibo.data,
             )
         except ValueError as error:
