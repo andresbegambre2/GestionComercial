@@ -1,0 +1,39 @@
+{% macro documento_estado(documento, etiqueta='Documento') -%}
+{% set archivo = documento.archivo if documento and documento.archivo is defined else none %}
+<div class="documento-estado {{ 'documento-adjunto' if archivo else 'documento-pendiente' }}">
+    <i class="bi {{ 'bi-paperclip' if archivo else 'bi-file-earmark-x' }}" aria-hidden="true"></i>
+    <div><strong>{{ etiqueta }}</strong><span>{{ 'Documento adjuntado' if archivo else 'Documento no adjuntado' }}</span></div>
+    {% if archivo %}<a class="btn btn-outline-dark btn-sm" href="{{ url_for('documentos.descargar', archivo_id=archivo.id) }}" target="_blank" rel="noopener">Ver documento</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro documento_item(documento, etiqueta='Recibo') -%}
+<article class="documento-item">
+    <div class="documento-item-icon"><i class="bi {{ 'bi-file-earmark-text' if etiqueta == 'Factura' else 'bi-receipt' }}" aria-hidden="true"></i></div>
+    <div class="documento-item-info"><strong>{{ etiqueta }} {{ documento.numero }}</strong><span>{{ documento.fecha.strftime('%d/%m/%Y') }}{% if documento.valor is defined %} · ${{ '{:,.0f}'.format(documento.valor) }}{% endif %}</span></div>
+    {{ documento_estado(documento, etiqueta) }}
+</article>
+{%- endmacro %}
+
+{% macro archivo_selector(campo_id, nombre='archivo', etiqueta='Adjuntar foto o PDF', requerido=false) -%}
+{% set maximo_archivo = config.get('DOCUMENT_MAX_UPLOAD_BYTES', 5242880) %}
+<div class="documento-selector">
+    <label class="form-label" for="{{ campo_id }}">{{ etiqueta }}{% if not requerido %} <span class="text-muted fw-normal">(opcional)</span>{% endif %}</label>
+    <input class="form-control" id="{{ campo_id }}" name="{{ nombre }}" type="file" accept=".pdf,image/jpeg,image/png,application/pdf" {% if requerido %}required{% endif %} data-document-input="#{{ campo_id }}-estado" data-document-max-bytes="{{ maximo_archivo }}" aria-describedby="{{ campo_id }}-ayuda {{ campo_id }}-estado">
+    <small id="{{ campo_id }}-ayuda">PDF, JPG o PNG · máximo {{ (maximo_archivo / 1048576)|round(1) }} MB.</small>
+    <span class="documento-seleccion" id="{{ campo_id }}-estado" aria-live="polite">Documento no adjuntado</span>
+</div>
+{%- endmacro %}
+
+{% macro adjuntar_documento(action, campo_id, boton='Adjuntar foto/PDF') -%}
+<form method="post" action="{{ action }}" enctype="multipart/form-data" class="documento-adjuntar-form" data-submit-feedback>
+    {{ archivo_selector(campo_id, requerido=true) }}
+    <button class="btn btn-outline-dark btn-sm mt-2" type="submit"><i class="bi bi-paperclip me-1" aria-hidden="true"></i>{{ boton }}</button>
+</form>
+{%- endmacro %}
+
+{% macro registrar_documento(action, campo_id, etiqueta, numero_placeholder) -%}
+<form method="post" action="{{ action }}" enctype="multipart/form-data" class="documento-registro-form mt-3" data-submit-feedback>
+    <div class="row g-2"><div class="col-sm-7"><label class="form-label" for="{{ campo_id }}-numero">Número de {{ etiqueta|lower }}</label><input class="form-control" id="{{ campo_id }}-numero" name="numero" type="text" maxlength="50" required placeholder="{{ numero_placeholder }}"></div><div class="col-sm-5"><label class="form-label" for="{{ campo_id }}-fecha">Fecha</label><input class="form-control" id="{{ campo_id }}-fecha" name="fecha" type="date" required></div><div class="col-12">{{ archivo_selector(campo_id ~ '-archivo') }}</div><div class="col-12"><button class="btn btn-dark btn-sm" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Registrar {{ etiqueta|lower }}</button></div></div>
+</form>
+{%- endmacro %}

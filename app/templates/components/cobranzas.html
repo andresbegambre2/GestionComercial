@@ -1,0 +1,19 @@
+{% macro gestion_item(gestion) -%}
+<article class="gestion-item">
+    <div class="gestion-item-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></div>
+    <div><strong>{{ gestion.resultado.replace('_', ' ').title() }}</strong><span>{{ gestion.tipo.replace('_', ' ').title() }} · {{ gestion.fecha_hora.strftime('%d/%m/%Y %H:%M') }}</span>{% if gestion.compromiso %}<span class="gestion-compromiso"><i class="bi bi-calendar-check" aria-hidden="true"></i>{{ gestion.compromiso }}{% if gestion.fecha_prometida %} · {{ gestion.fecha_prometida.strftime('%d/%m/%Y') }}{% endif %}</span>{% endif %}</div>
+</article>
+{%- endmacro %}
+
+{% macro gestion_form(venta, compact=true) -%}
+<form class="gestion-form" method="post" action="{{ url_for('cobranzas.nueva', venta_id=venta.id) }}" data-submit-feedback>
+    <div class="row g-2">
+        <div class="col-6"><label class="form-label" for="gestion-tipo-{{ venta.id }}">Gestión</label><select class="form-select" id="gestion-tipo-{{ venta.id }}" name="tipo" required><option value="LLAMADA">Llamada</option><option value="MENSAJE">Mensaje</option><option value="VISITA">Visita</option><option value="ACUERDO">Acuerdo</option><option value="SIN_RESPUESTA">Sin respuesta</option><option value="OTRO">Otro</option></select></div>
+        <div class="col-6"><label class="form-label" for="gestion-resultado-{{ venta.id }}">Resultado</label><select class="form-select" id="gestion-resultado-{{ venta.id }}" name="resultado" required><option value="PENDIENTE">Pendiente</option><option value="CONTACTADO">Contactado</option><option value="COMPROMISO">Compromiso</option><option value="SIN_RESPUESTA">Sin respuesta</option><option value="CERRADO">Cerrado</option></select></div>
+        <div class="col-12"><label class="form-label" for="gestion-observacion-{{ venta.id }}">Nota <span class="text-muted fw-normal">(opcional)</span></label><textarea class="form-control" id="gestion-observacion-{{ venta.id }}" name="observacion" rows="2" placeholder="Resultado o detalle relevante"></textarea></div>
+        <div class="col-sm-7"><label class="form-label" for="gestion-compromiso-{{ venta.id }}">Compromiso <span class="text-muted fw-normal">(opcional)</span></label><input class="form-control" id="gestion-compromiso-{{ venta.id }}" name="compromiso" type="text" placeholder="Ej. Abona el viernes"></div>
+        <div class="col-sm-5"><label class="form-label" for="gestion-fecha-{{ venta.id }}">Fecha prometida</label><input class="form-control" id="gestion-fecha-{{ venta.id }}" name="fecha_prometida" type="date"></div>
+        <div class="col-12"><button class="btn btn-dark btn-sm" type="submit"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Registrar gestión</button></div>
+    </div>
+</form>
+{%- endmacro %}

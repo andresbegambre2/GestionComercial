@@ -1,0 +1,90 @@
+.documento-item,
+.gestion-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .7rem;
+  align-items: start;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--gc-border);
+}
+
+.documento-item:last-child,
+.gestion-item:last-child { border-bottom: 0; }
+
+.documento-item-icon,
+.gestion-item-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--gc-primary);
+  background: #e7f0f9;
+}
+
+.documento-item-info strong,
+.documento-item-info span,
+.gestion-item strong,
+.gestion-item span { display: block; }
+
+.documento-item-info span,
+.gestion-item span {
+  color: var(--gc-muted);
+  font-size: .78rem;
+}
+
+.documento-estado {
+  display: flex;
+  grid-column: 2;
+  gap: .45rem;
+  align-items: center;
+  color: var(--gc-muted);
+  font-size: .78rem;
+}
+
+.documento-estado > div { display: grid; gap: .05rem; }
+.documento-estado strong { color: #334155; font-size: .78rem; }
+.documento-adjunto > i { color: var(--gc-success); }
+.documento-pendiente > i { color: var(--gc-warning); }
+.documento-estado .btn { margin-left: auto; white-space: nowrap; }
+
+.documento-accion {
+  grid-column: 2;
+  margin: -.25rem 0 .5rem;
+  color: var(--gc-primary);
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.documento-accion summary { width: max-content; cursor: pointer; }
+.documento-accion[open] summary { margin-bottom: .25rem; }
+
+.documento-selector {
+  padding: .85rem;
+  border: 1px dashed #b9c9dc;
+  border-radius: 10px;
+  background: #f8fbfe;
+}
+
+.documento-selector small {
+  display: block;
+  margin-top: .3rem;
+  color: var(--gc-muted);
+}
+
+.documento-seleccion {
+  display: block;
+  margin-top: .35rem;
+  color: var(--gc-muted);
+  font-size: .8rem;
+}
+
+.documento-adjuntar-form { margin-top: .75rem; }
+.gestion-compromiso { margin-top: .25rem; color: var(--gc-primary) !important; font-weight: 650; }
+.gestion-compromiso i { margin-right: .3rem; }
+.gestion-form { padding-top: .75rem; border-top: 1px solid var(--gc-border); }
+
+@media (max-width: 767.98px) {
+  .documento-estado { align-items: flex-start; flex-wrap: wrap; }
+  .documento-estado .btn { margin-left: 0; }
+}
