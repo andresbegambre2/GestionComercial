@@ -13,6 +13,13 @@ from app.models.producto import Producto
 from app.models.proveedor import Proveedor
 from app.models.venta import Venta
 from app.services.compra_service import crear_compra
+from app.services.cartera_service import (
+    consultar_creditos,
+    obtener_clientes_para_cobranza,
+    obtener_mayores_carteras,
+    obtener_resumen_cartera,
+)
+from app.services.cliente_360_service import obtener_cliente_360
 from app.services.riesgo_service import calcular_estado_riesgo
 from app.services.riesgo_service import obtener_indicadores_riesgo, obtener_riesgos
 from app.services.pagination_service import obtener_pagina
@@ -105,6 +112,40 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
         self.assertEqual(indicadores["ventas_atrasadas"], 1)
         self.assertEqual(indicadores["cartera_vencida"], Decimal("500"))
         self.assertEqual(indicadores["pagos_proximos"], 1)
+
+    def test_cartera_y_cliente_360_exponen_datos_reutilizables(self):
+        hoy = date.today()
+        self.cliente.telefono = "3001234567"
+        compra = crear_compra(
+            self.proveedor.id, hoy, None,
+            [{"producto_id": self.producto.id, "cantidad": 1, "costo_unitario": "500"}],
+        )
+        venta = crear_venta(
+            self.cliente.id, hoy - timedelta(days=3), "CREDITO", "100", None,
+            [compra.unidades[0].id], hoy - timedelta(days=2),
+        )
+        registrar_pago(venta.id, hoy, "50", "Abono adicional")
+
+        creditos, paginacion = consultar_creditos(
+            cliente_id=self.cliente.id, estado="ATRASADA", pagina=1,
+            por_pagina=20, hoy=hoy,
+        )
+        resumen = obtener_resumen_cartera(hoy)
+        cliente_360 = obtener_cliente_360(self.cliente.id, hoy=hoy)
+
+        self.assertEqual(paginacion.total, 1)
+        self.assertEqual(creditos[0]["saldo"], Decimal("650"))
+        self.assertEqual(creditos[0]["total_abonado"], Decimal("150"))
+        self.assertEqual(creditos[0]["ultimo_abono"]["valor"], Decimal("50"))
+        self.assertEqual(creditos[0]["dias_atraso"], 2)
+        self.assertEqual(resumen["saldo_pendiente"], Decimal("650"))
+        self.assertEqual(resumen["creditos_vencidos"], 1)
+        self.assertEqual(obtener_clientes_para_cobranza(hoy=hoy)[0]["telefono"], "3001234567")
+        self.assertEqual(obtener_mayores_carteras()[0]["cliente"].id, self.cliente.id)
+        self.assertEqual(cliente_360["resumen"]["total_abonado"], Decimal("150"))
+        self.assertEqual(cliente_360["resumen"]["unidades_adquiridas"], 1)
+        self.assertEqual(len(cliente_360["abonos_recientes"]), 2)
+        self.assertEqual(cliente_360["atrasos"][0]["venta"].id, venta.id)
 
     def test_listados_admiten_busquedas_y_filtros(self):
         compra = crear_compra(
