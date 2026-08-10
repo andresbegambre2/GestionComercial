@@ -20,7 +20,7 @@
 <div class="documento-selector">
     <label class="form-label" for="{{ campo_id }}">{{ etiqueta }}{% if not requerido %} <span class="text-muted fw-normal">(opcional)</span>{% endif %}</label>
     <input class="form-control" id="{{ campo_id }}" name="{{ nombre }}" type="file" accept=".pdf,image/jpeg,image/png,application/pdf" {% if requerido %}required{% endif %} data-document-input="#{{ campo_id }}-estado" data-document-max-bytes="{{ maximo_archivo }}" aria-describedby="{{ campo_id }}-ayuda {{ campo_id }}-estado">
-    <small id="{{ campo_id }}-ayuda">PDF, JPG o PNG · máximo {{ (maximo_archivo / 1048576)|round(1) }} MB.</small>
+    <small id="{{ campo_id }}-ayuda">JPG, PNG o PDF · máximo {{ (maximo_archivo / 1048576)|round(1) }} MB.</small>
     <span class="documento-seleccion" id="{{ campo_id }}-estado" aria-live="polite">Documento no adjuntado</span>
 </div>
 {%- endmacro %}

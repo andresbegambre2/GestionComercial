@@ -1,3 +1,28 @@
 {% extends "base.html" %}
 {% block title %}Registrar abono - Gestión Comercial{% endblock %}
-{% block content %}<div class="d-flex justify-content-between align-items-center mb-4"><div><h2>Registrar abono</h2><p class="text-muted mb-0">{{ venta.numero }} · Saldo: ${{ "{:,.0f}".format(venta.saldo) }}</p></div><a href="{{ url_for('ventas.detalle', venta_id=venta.id) }}" class="btn btn-outline-secondary">Volver</a></div><div class="card p-4"><form method="POST">{{ form.hidden_tag() }}<div class="row g-3"><div class="col-md-6">{{ form.fecha.label(class="form-label") }}{{ form.fecha(class="form-control") }}</div><div class="col-md-6">{{ form.valor.label(class="form-label") }}{{ form.valor(class="form-control") }}</div><div class="col-12">{{ form.observaciones.label(class="form-label") }}{{ form.observaciones(class="form-control", rows="3") }}</div></div><hr class="my-4"><div class="text-end">{{ form.submit(class="btn btn-dark") }}</div></form></div>{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="section-kicker mb-1">CARTERA</div>
+        <h1 class="page-title h2 mb-1">Registrar abono</h1>
+        <p class="text-muted mb-0">{{ venta.numero }} · Saldo pendiente: ${{ '{:,.0f}'.format(venta.saldo) }}</p>
+    </div>
+    <div class="page-header-actions"><a href="{{ url_for('ventas.detalle', venta_id=venta.id) }}" class="btn btn-outline-dark">Volver</a></div>
+</div>
+
+<div class="card p-4 pago-formulario-card">
+    <form method="post" enctype="multipart/form-data" data-submit-feedback>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+            <div class="col-md-6">{{ form.fecha.label(class="form-label") }}{{ form.fecha(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.valor.label(class="form-label") }}{{ form.valor(class="form-control") }}</div>
+            <div class="col-12">{{ form.numero_recibo.label(class="form-label") }}{{ form.numero_recibo(class="form-control", placeholder="Ej. RC-001", autocomplete="off") }}<div class="form-text">Registra el número impreso en el recibo.</div></div>
+            {% set maximo_archivo = config.get('DOCUMENT_MAX_UPLOAD_BYTES', 5242880) %}<div class="col-12"><div class="documento-selector"><label class="form-label" for="{{ form.archivo_recibo.id }}">Adjuntar foto o PDF <span class="text-muted fw-normal">(opcional)</span></label>{{ form.archivo_recibo(class="form-control", accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf", data_document_input="#recibo-archivo-estado", data_document_max_bytes=maximo_archivo, aria_describedby="recibo-archivo-ayuda recibo-archivo-estado") }}<small id="recibo-archivo-ayuda">JPG, PNG o PDF · máximo {{ (maximo_archivo / 1048576)|round(1) }} MB.</small><span class="documento-seleccion" id="recibo-archivo-estado" aria-live="polite">Documento no adjuntado</span></div></div>
+            <div class="col-12">{{ form.observaciones.label(class="form-label") }}{{ form.observaciones(class="form-control", rows="3") }}</div>
+        </div>
+        <div class="pago-formulario-nota mt-3"><i class="bi bi-info-circle" aria-hidden="true"></i><span>La foto o PDF es opcional; puedes adjuntarlo posteriormente.</span></div>
+        <hr class="my-4">
+        <div class="d-flex justify-content-end"><button class="btn btn-dark" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Registrar abono</button></div>
+    </form>
+</div>
+{% endblock %}

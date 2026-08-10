@@ -83,8 +83,12 @@
 .gestion-compromiso { margin-top: .25rem; color: var(--gc-primary) !important; font-weight: 650; }
 .gestion-compromiso i { margin-right: .3rem; }
 .gestion-form { padding-top: .75rem; border-top: 1px solid var(--gc-border); }
+.pago-formulario-card .documento-selector { display: block; }
+.pago-formulario-nota { display: flex; gap: .5rem; align-items: flex-start; padding: .7rem .85rem; border-radius: 8px; color: #475569; background: #f1f6fb; font-size: .86rem; }
+.pago-formulario-nota i { color: var(--gc-info); }
 
 @media (max-width: 767.98px) {
   .documento-estado { align-items: flex-start; flex-wrap: wrap; }
   .documento-estado .btn { margin-left: 0; }
+  .pago-formulario-card .documento-selector { padding: .75rem; }
 }
