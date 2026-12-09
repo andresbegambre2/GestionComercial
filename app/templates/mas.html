@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "components/navegacion.html" import enlace %}
+{% block title %}Más · {{ config.NOMBRE_COMERCIAL }}{% endblock %}
+{% block content %}
+<div class="gc-more">
+    <h1>Más</h1>
+    <div class="gc-links">
+        {{ enlace(url_for('compras.lista'), 'cart3', 'Compras') }}
+        {{ enlace(url_for('proveedores.lista'), 'truck', 'Proveedores') }}
+        {{ enlace(url_for('unidades.lista'), 'boxes', 'Inventario') }}
+        {{ enlace(url_for('productos.lista'), 'box-seam', 'Productos') }}
+        {{ enlace(url_for('categorias.lista'), 'tags', 'Categorías') }}
+        {{ enlace(url_for('riesgos.lista'), 'exclamation-circle', 'Pagos atrasados') }}
+        {{ enlace(url_for('reportes.resumen'), 'bar-chart', 'Reportes') }}
+        {{ enlace(url_for('asistente.inicio'), 'search', 'Asistente de consultas') }}
+    </div>
+    <section id="cuenta" class="gc-home-section" aria-labelledby="cuenta-titulo">
+        <h2 id="cuenta-titulo">Mi cuenta</h2>
+        {% if session.get('usuario_nombre') %}<p>{{ session.usuario_nombre }}</p>{% endif %}
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <button type="submit" class="gc-secondary-action"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

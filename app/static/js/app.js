@@ -27,3 +27,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+// Hide the bottom navigation while the on-screen keyboard covers the viewport.
+if (window.visualViewport) {
+  const syncKeyboard = () => {
+    const editable = document.activeElement?.matches(
+      "textarea, input:not([type=button],[type=submit],[type=checkbox],[type=radio],[type=file])"
+    );
+    const coveredHeight = document.documentElement.clientHeight - window.visualViewport.height;
+    document.body.classList.toggle(
+      "gc-keyboard", Boolean(editable && window.visualViewport.scale === 1 && coveredHeight > 120)
+    );
+  };
+  window.visualViewport.addEventListener("resize", syncKeyboard);
+  document.addEventListener("focusin", syncKeyboard);
+  document.addEventListener("focusout", () => requestAnimationFrame(syncKeyboard));
+}

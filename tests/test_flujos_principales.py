@@ -415,7 +415,9 @@ class FlujosPrincipalesTestCase(unittest.TestCase):
 
         respuesta = cliente.post("/login", data={"nombre_usuario": "admin", "password": "clave-prueba-segura"}, follow_redirects=True)
         self.assertEqual(respuesta.status_code, 200)
-        self.assertIn(b"Panel operativo", respuesta.data)
+        self.assertIn(b"Dinero recibido hoy", respuesta.data)
+        self.assertNotIn(b"data-assistant-root", respuesta.data)
+        self.assertIn(b'data-assistant-root', cliente.get("/asistente/").data)
 
         respuesta = cliente.post("/logout", follow_redirects=True)
         self.assertEqual(respuesta.status_code, 200)

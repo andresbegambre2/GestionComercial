@@ -1,45 +1,19 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#173b63">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#151515">
     <title>{% block title %}Gestión Comercial{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/identidad.css') }}" rel="stylesheet">
     {% if session.get('usuario_id') %}<link href="{{ url_for('static', filename='css/asistente.css') }}" rel="stylesheet"><link href="{{ url_for('static', filename='css/documentos.css') }}" rel="stylesheet">{% endif %}
 </head>
-<body>
+<body{% if session.get('usuario_id') %} class="gc-signed-in"{% endif %}>
 {% if session.get('usuario_id') %}
-<a class="skip-link" href="#contenido-principal">Saltar al contenido</a>
-<nav class="navbar navbar-expand-lg navbar-dark gc-navbar" aria-label="Navegación principal">
-    <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('inicio') }}">
-            <span class="brand-mark" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span><span>Gestión Comercial</span>
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
-        <div class="collapse navbar-collapse" id="menuPrincipal">
-            <ul class="navbar-nav ms-lg-auto align-items-lg-center gap-lg-1">
-                <li class="nav-item"><a href="{{ url_for('inicio') }}" class="nav-link {% if request.endpoint == 'inicio' %}active{% endif %}"><i class="bi bi-house me-1"></i>Inicio</a></li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle {% if request.endpoint and (request.endpoint.startswith('ventas.') or request.endpoint.startswith('compras.') or request.endpoint.startswith('unidades.')) %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-arrow-left-right me-1"></i>Operación</a>
-                    <ul class="dropdown-menu dropdown-menu-lg-end"><li><h6 class="dropdown-header">OPERACIÓN DIARIA</h6></li><li><a class="dropdown-item" href="{{ url_for('ventas.lista') }}"><i class="bi bi-cash-stack"></i>Ventas</a></li><li><a class="dropdown-item" href="{{ url_for('compras.lista') }}"><i class="bi bi-cart3"></i>Compras</a></li><li><a class="dropdown-item" href="{{ url_for('unidades.lista') }}"><i class="bi bi-boxes"></i>Inventario</a></li></ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle {% if request.endpoint and (request.endpoint.startswith('creditos.') or request.endpoint.startswith('riesgos.')) %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-wallet2 me-1"></i>Cartera</a>
-                    <ul class="dropdown-menu dropdown-menu-lg-end"><li><h6 class="dropdown-header">SEGUIMIENTO DE COBROS</h6></li><li><a class="dropdown-item" href="{{ url_for('creditos.lista') }}"><i class="bi bi-credit-card"></i>Créditos</a></li><li><a class="dropdown-item" href="{{ url_for('riesgos.lista') }}"><i class="bi bi-exclamation-triangle"></i>Riesgos</a></li></ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle {% if request.endpoint and (request.endpoint.startswith('productos.') or request.endpoint.startswith('categorias.') or request.endpoint.startswith('clientes.') or request.endpoint.startswith('proveedores.')) %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-collection me-1"></i>Catálogos</a>
-                    <ul class="dropdown-menu dropdown-menu-lg-end"><li><h6 class="dropdown-header">INFORMACIÓN MAESTRA</h6></li><li><a class="dropdown-item" href="{{ url_for('productos.lista') }}"><i class="bi bi-box-seam"></i>Productos</a></li><li><a class="dropdown-item" href="{{ url_for('categorias.lista') }}"><i class="bi bi-tags"></i>Categorías</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="{{ url_for('clientes.lista') }}"><i class="bi bi-people"></i>Clientes</a></li><li><a class="dropdown-item" href="{{ url_for('proveedores.lista') }}"><i class="bi bi-truck"></i>Proveedores</a></li></ul>
-                </li>
-                <li class="nav-item"><a href="{{ url_for('reportes.resumen') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('reportes.') %}active{% endif %}"><i class="bi bi-bar-chart-line me-1"></i>Análisis</a></li>
-                <li class="nav-item dropdown ms-lg-2"><a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-person-circle me-1"></i><span class="d-lg-none">Sesión</span></a><ul class="dropdown-menu dropdown-menu-lg-end"><li><span class="dropdown-item-text small text-muted">Sesión activa{% if session.get('usuario_nombre') %}<br><strong class="text-dark">{{ session.get('usuario_nombre') }}</strong>{% endif %}</span></li><li><hr class="dropdown-divider"></li><li><form method="post" action="{{ url_for('auth.logout') }}"><button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right"></i>Cerrar sesión</button></form></li></ul></li>
-            </ul>
-        </div>
-    </div>
-</nav>
+{% include "components/estructura.html" %}
 {% endif %}
 <main id="contenido-principal" class="page-container" tabindex="-1">
     {% with mensajes = get_flashed_messages(with_categories=true) %}
@@ -49,10 +23,9 @@
     {% endwith %}
     {% block content %}{% endblock %}
 </main>
-{% if session.get('usuario_id') %}{% include "components/asistente_flotante.html" %}{% endif %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-{% if session.get('usuario_id') %}<script src="{{ url_for('static', filename='js/asistente-flotante.js') }}"></script><script src="{{ url_for('static', filename='js/documentos.js') }}"></script>{% endif %}
+{% if session.get('usuario_id') %}<script src="{{ url_for('static', filename='js/documentos.js') }}"></script>{% endif %}
 {% block page_scripts %}{% endblock %}
 </body>
 </html>

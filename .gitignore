@@ -4,6 +4,7 @@
 # Variables de entorno
 .env
 .env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -28,3 +29,13 @@ venv/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Credenciales y respaldos locales
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.bak
+*.dump
+backups/

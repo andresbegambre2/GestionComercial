@@ -16,6 +16,7 @@ def get_environment(app_env, flask_env):
 
 
 class Config:
+    NOMBRE_COMERCIAL = os.getenv("NOMBRE_COMERCIAL", "").strip() or "Gestión Comercial"
     ENVIRONMENT = get_environment(os.getenv("APP_ENV"), os.getenv("FLASK_ENV"))
     SECRET_KEY = os.getenv("SECRET_KEY", "clave-desarrollo")
     ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")

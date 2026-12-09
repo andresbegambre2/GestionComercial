@@ -1,7 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Asistente - Gestión Comercial{% endblock %}
+{% block title %}Asistente · {{ config.NOMBRE_COMERCIAL }}{% endblock %}
 {% block content %}
-{% from "components/ui.html" import page_header %}
-{{ page_header('CONSULTAS', 'Asistente', 'El asistente está disponible desde cualquier pantalla mediante el acceso flotante.') }}
-<div class="card p-4"><p class="mb-0 text-muted">Puedes continuar en el módulo que estabas consultando y abrir el asistente desde la esquina inferior derecha.</p></div>
+<div class="gc-more gc-assistant">
+    <h1>Asistente de consultas</h1>
+    {% include "components/asistente_flotante.html" %}
+</div>
+{% endblock %}
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/asistente-flotante.js') }}"></script>
 {% endblock %}

@@ -1,21 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Inicio - Gestión Comercial{% endblock %}
+{% from "components/navegacion.html" import enlace %}
+{% block title %}Inicio · {{ config.NOMBRE_COMERCIAL }}{% endblock %}
 {% block content %}
-{% from "components/ui.html" import page_header, empty_state %}
-{% set actions %}<a href="{{ url_for('compras.nueva') }}" class="btn btn-outline-dark"><i class="bi bi-cart-plus me-1"></i>Nueva compra</a><a href="{{ url_for('ventas.nueva') }}" class="btn btn-dark"><i class="bi bi-plus-lg me-1"></i>Nueva venta</a>{% endset %}
-{{ page_header('VISIÓN GENERAL', 'Panel operativo', 'Una vista clara del negocio y de los casos que requieren atención.', actions) }}
-
-<section class="dashboard-hero mb-4" aria-label="Resumen comercial">
-  <div class="row g-3">
-    <div class="col-sm-6 col-xl-3"><article class="card stat-card h-100 p-4"><div class="d-flex justify-content-between"><div><div class="section-kicker">VENTAS REGISTRADAS</div><div class="fs-2 fw-bold mt-1">{{ resumen.ventas_registradas }}</div><div class="small text-muted mt-2">${{ "{:,.0f}".format(resumen.ventas_totales) }} acumulado</div></div><span class="stat-icon stat-primary"><i class="bi bi-cash-stack"></i></span></div></article></div>
-    <div class="col-sm-6 col-xl-3"><article class="card stat-card h-100 p-4"><div class="d-flex justify-content-between"><div><div class="section-kicker">SALDO EN CRÉDITOS</div><div class="fs-2 fw-bold mt-1">${{ "{:,.0f}".format(resumen.saldo_creditos) }}</div><a class="small text-decoration-none mt-2 d-inline-block" href="{{ url_for('creditos.lista', estado='PENDIENTE') }}">Ver cartera <i class="bi bi-arrow-right"></i></a></div><span class="stat-icon stat-warning"><i class="bi bi-credit-card"></i></span></div></article></div>
-    <div class="col-sm-6 col-xl-3"><article class="card stat-card h-100 p-4"><div class="d-flex justify-content-between"><div><div class="section-kicker">INVENTARIO DISPONIBLE</div><div class="fs-2 fw-bold mt-1">{{ resumen.unidades_disponibles }}</div><a class="small text-decoration-none mt-2 d-inline-block" href="{{ url_for('unidades.lista', estado='DISPONIBLE') }}">Ver inventario <i class="bi bi-arrow-right"></i></a></div><span class="stat-icon stat-success"><i class="bi bi-boxes"></i></span></div></article></div>
-    <div class="col-sm-6 col-xl-3"><article class="card stat-card h-100 p-4"><div class="d-flex justify-content-between"><div><div class="section-kicker">CLIENTES ACTIVOS</div><div class="fs-2 fw-bold mt-1">{{ resumen.clientes_activos }}</div><a class="small text-decoration-none mt-2 d-inline-block" href="{{ url_for('clientes.lista') }}">Ver clientes <i class="bi bi-arrow-right"></i></a></div><span class="stat-icon stat-info"><i class="bi bi-people"></i></span></div></article></div>
-  </div>
-</section>
-
-<section class="attention-panel card p-4 mb-4" aria-labelledby="atencion-title"><div class="d-flex justify-content-between align-items-center gap-3 mb-3"><div><div class="section-kicker">PRIORIDADES OPERATIVAS</div><h2 class="h5 mb-0" id="atencion-title"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Atención de cartera</h2></div><a class="btn btn-outline-dark btn-sm" href="{{ url_for('riesgos.lista', estado='ATRASADA') }}">Gestionar riesgos <i class="bi bi-arrow-right ms-1"></i></a></div><div class="row g-3"><div class="col-6 col-lg-3"><div class="attention-metric danger"><span>Clientes atrasados</span><strong>{{ resumen.clientes_atrasados }}</strong></div></div><div class="col-6 col-lg-3"><div class="attention-metric danger"><span>Ventas atrasadas</span><strong>{{ resumen.ventas_atrasadas }}</strong></div></div><div class="col-6 col-lg-3"><div class="attention-metric"><span>Cartera vencida</span><strong>${{ "{:,.0f}".format(resumen.cartera_vencida) }}</strong></div></div><div class="col-6 col-lg-3"><div class="attention-metric warning"><span>Próximos vencimientos</span><strong>{{ resumen.pagos_proximos }}</strong></div></div></div></section>
-
-<div class="row g-4"><section class="col-lg-8"><div class="card p-4 h-100"><div class="d-flex justify-content-between align-items-center gap-3 mb-3"><div><div class="section-kicker">ACTIVIDAD RECIENTE</div><h2 class="h5 mb-0">Últimas ventas</h2></div><a href="{{ url_for('ventas.lista') }}" class="btn btn-outline-dark btn-sm">Ver todas</a></div>{% if resumen.ultimas_ventas %}<div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Venta</th><th>Fecha</th><th>Cliente</th><th class="text-end">Total</th></tr></thead><tbody>{% for venta in resumen.ultimas_ventas %}<tr><td><a class="fw-semibold text-decoration-none" href="{{ url_for('ventas.detalle', venta_id=venta.id) }}">{{ venta.numero }}</a></td><td>{{ venta.fecha.strftime('%d/%m/%Y') }}</td><td>{{ venta.cliente.nombre }}</td><td class="text-end fw-semibold">${{ "{:,.0f}".format(venta.total) }}</td></tr>{% endfor %}</tbody></table></div>{% else %}{{ empty_state('bi-receipt', 'Aún no hay ventas registradas', 'Registra la primera venta para comenzar a ver la actividad comercial.', '<a href="' ~ url_for('ventas.nueva') ~ '" class="btn btn-dark">Nueva venta</a>') }}{% endif %}</div></section>
-<aside class="col-lg-4"><div class="card p-4 h-100"><div class="section-kicker mb-1">ACCESOS RÁPIDOS</div><h2 class="h5 mb-3">Continuar operación</h2><div class="d-grid gap-2"><a class="btn btn-outline-dark text-start" href="{{ url_for('compras.nueva') }}"><i class="bi bi-cart-plus me-2"></i>Registrar compra</a><a class="btn btn-outline-dark text-start" href="{{ url_for('ventas.nueva') }}"><i class="bi bi-plus-lg me-2"></i>Registrar venta</a><a class="btn btn-outline-dark text-start" href="{{ url_for('riesgos.lista') }}"><i class="bi bi-wallet2 me-2"></i>Revisar cartera</a><a class="btn btn-outline-dark text-start" href="{{ url_for('reportes.resumen') }}"><i class="bi bi-bar-chart-line me-2"></i>Ver análisis</a></div><p class="small text-muted border-top pt-3 mt-3 mb-0">Los indicadores por período y sus tendencias aparecerán aquí cuando estén disponibles.</p></div></aside></div>
+<div class="gc-home">
+    <h1>Inicio</h1>
+    <p class="gc-date"><time datetime="{{ hoy.isoformat() }}">{{ fecha }}</time></p>
+    <section class="gc-day" aria-labelledby="recibido">
+        <h2 id="recibido">Dinero recibido hoy</h2>
+        {% if resumen is not none %}
+        <p class="gc-amount">{{ resumen.recibido|cop }}</p>
+        {% else %}
+        <p>Dato no disponible</p>
+        {% endif %}
+        <a class="gc-primary-action" href="{{ url_for('ventas.nueva') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva venta</a>
+    </section>
+    <section class="gc-home-section" aria-labelledby="acciones">
+        <h2 id="acciones">Acciones rápidas</h2>
+        <div class="gc-links">
+            {{ enlace(url_for('creditos.lista', estado='PENDIENTE'), 'cash-coin', 'Recibir abono') }}
+            {{ enlace(url_for('unidades.lista', estado='DISPONIBLE'), 'box-seam', 'Consultar mercancía') }}
+            {{ enlace(url_for('clientes.lista', tarea='recibo'), 'receipt', 'Guardar recibo') }}
+        </div>
+    </section>
+    <section class="gc-home-section" aria-labelledby="cobros">
+        <h2 id="cobros">Cobros</h2>
+        <div class="gc-links">
+            {{ enlace(url_for('creditos.lista', estado='PENDIENTE', vencimiento_desde=hoy.isoformat(), vencimiento_hasta=hoy.isoformat()), 'calendar-event', 'Vencen hoy', ((resumen.vencen_hoy ~ (' cliente' if resumen.vencen_hoy == 1 else ' clientes')) if resumen is not none else 'Dato no disponible')) }}
+            {{ enlace(url_for('creditos.lista', estado='PENDIENTE', vencimiento_hasta=ayer.isoformat()), 'exclamation-circle', 'Pagos atrasados', ((resumen.atrasados ~ (' crédito · ' if resumen.atrasados == 1 else ' créditos · ') ~ (resumen.saldo_atrasado|cop)) if resumen is not none else 'Dato no disponible')) }}
+            {{ enlace(url_for('creditos.lista'), 'list-ul', 'Ver todos los cobros') }}
+        </div>
+    </section>
+</div>
 {% endblock %}

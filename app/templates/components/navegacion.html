@@ -1,0 +1,7 @@
+{% macro enlace(href, icono, etiqueta, detalle='') %}
+<a class="gc-row-link" href="{{ href }}">
+    <i class="bi bi-{{ icono }}" aria-hidden="true"></i>
+    <span>{{ etiqueta }}{% if detalle %}<small>{{ detalle }}</small>{% endif %}</span>
+    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+</a>
+{% endmacro %}

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -88,28 +90,32 @@ def create_app(test_config=None):
             return None
         return redirect(url_for("auth.login", next=request.full_path))
 
-    @app.route("/")
+    from app.services.inicio_service import fecha_comercial, formato_cop, obtener_inicio
+
+    app.add_template_filter(formato_cop, "cop")
+
+    @app.get("/")
     def inicio():
-        from app.services.reporte_service import obtener_resumen_operativo
-
+        hoy = fecha_comercial()
+        meses = (
+            "enero", "febrero", "marzo", "abril", "mayo", "junio",
+            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+        )
+        fecha = f"{hoy.day} de {meses[hoy.month - 1]} de {hoy.year}"
         try:
-            resumen = obtener_resumen_operativo()
+            resumen = obtener_inicio(hoy)
         except SQLAlchemyError:
-            flash("No fue posible cargar el resumen operativo.", "danger")
-            resumen = {
-                "clientes_activos": 0,
-                "unidades_disponibles": 0,
-                "ventas_registradas": 0,
-                "ventas_totales": 0,
-                "saldo_creditos": 0,
-                "ultimas_ventas": [],
-                "clientes_atrasados": 0,
-                "ventas_atrasadas": 0,
-                "cartera_vencida": 0,
-                "pagos_proximos": 0,
-            }
+            db.session.rollback()
+            app.logger.exception("No fue posible cargar el resumen de inicio.")
+            flash("No pudimos cargar los cobros de hoy. Intenta recargar la página.", "danger")
+            resumen = None
+        return render_template(
+            "inicio.html", resumen=resumen, hoy=hoy, fecha=fecha, ayer=hoy - timedelta(days=1)
+        )
 
-        return render_template("inicio.html", resumen=resumen)
+    @app.get("/mas")
+    def mas():
+        return render_template("mas.html")
 
     def test_db():
         try:

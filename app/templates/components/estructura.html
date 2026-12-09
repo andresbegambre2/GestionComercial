@@ -1,0 +1,46 @@
+{% set endpoint = request.endpoint or '' %}
+{% set grupo = endpoint.split('.')[0] %}
+{% set destino = 'inicio' if endpoint == 'inicio' else 'cobros' if grupo in ['creditos', 'riesgos', 'cobranza'] or endpoint == 'ventas.nuevo_pago' else grupo if grupo in ['ventas', 'clientes'] else 'mas' %}
+{% set padres = {
+    'ventas': ('ventas.lista', 'Ventas'),
+    'creditos': ('creditos.lista', 'Cobros'),
+    'riesgos': ('creditos.lista', 'Cobros'),
+    'clientes': ('clientes.lista', 'Clientes'),
+    'compras': ('compras.lista', 'Compras'),
+    'unidades': ('unidades.lista', 'Inventario'),
+    'productos': ('productos.lista', 'Productos'),
+    'categorias': ('categorias.lista', 'Categorías'),
+    'proveedores': ('proveedores.lista', 'Proveedores')
+} %}
+<a class="skip-link" href="#contenido-principal">Saltar al contenido</a>
+<header class="gc-header">
+    <div class="gc-header-inner">
+        <a class="gc-brand" href="{{ url_for('inicio') }}"><span class="gc-brand-mark" aria-hidden="true">GC</span><span>{{ config.NOMBRE_COMERCIAL }}</span></a>
+        <nav class="gc-navigation" aria-label="Navegación principal">
+            {% for clave, ruta, icono, nombre in [
+                ('inicio', 'inicio', 'house', 'Inicio'),
+                ('ventas', 'ventas.lista', 'receipt', 'Ventas'),
+                ('cobros', 'creditos.lista', 'wallet2', 'Cobros'),
+                ('clientes', 'clientes.lista', 'people', 'Clientes'),
+                ('mas', 'mas', 'three-dots', 'Más')
+            ] %}
+            <a href="{{ url_for(ruta) }}" {% if destino == clave %}aria-current="{{ 'page' if ruta == endpoint else 'location' }}"{% endif %}>
+                <i class="bi bi-{{ icono }}" aria-hidden="true"></i><span>{{ nombre }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+        <a class="gc-account" href="{{ url_for('mas', _anchor='cuenta') }}"><i class="bi bi-person-circle" aria-hidden="true"></i> Mi cuenta</a>
+    </div>
+</header>
+{% if endpoint not in ['inicio', 'mas'] %}
+    {% set ruta, nombre = padres.get(grupo, ('mas', 'Más')) %}
+    {% if endpoint == ruta %}
+        {% set ruta, nombre = ('mas', 'Más') if destino == 'mas' else ('inicio', 'Inicio') %}
+    {% endif %}
+    {% if endpoint == 'ventas.nuevo_pago' %}
+        {% set ruta, nombre = 'creditos.lista', 'Cobros' %}
+    {% endif %}
+    <div class="gc-context">
+        <a href="{{ url_for(ruta) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a {{ nombre }}</a>
+    </div>
+{% endif %}

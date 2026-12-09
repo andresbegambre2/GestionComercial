@@ -5,20 +5,26 @@
 {% block content %}
 {% from "components/ui.html" import page_header, empty_state %}
 
+{% set guardar_recibo = request.args.get('tarea') == 'recibo' %}
+{% if guardar_recibo %}
+{{ page_header('', 'Guardar recibo', 'Busca al cliente y abre su ficha para registrar o adjuntar el recibo.') }}
+{% else %}
 {% set actions %}<a href="{{ url_for('clientes.nuevo') }}" class="btn btn-dark"><i class="bi bi-person-plus me-1"></i>Nuevo cliente</a>{% endset %}
 {{ page_header('CATÁLOGOS', 'Clientes', 'Administra los clientes y su información de contacto.', actions) }}
+{% endif %}
 
 
 <div class="card p-4 list-card">
 
     <form method="get" class="row g-2 align-items-end filter-bar">
+        {% if guardar_recibo %}<input type="hidden" name="tarea" value="recibo">{% endif %}
         <div class="col-12 col-md">
             <label for="q" class="form-label">Buscar cliente</label>
             <input id="q" name="q" type="search" class="form-control" value="{{ busqueda }}" placeholder="Nombre, apellido o cédula">
         </div>
         <div class="col-12 col-md-auto d-flex gap-2">
             <button class="btn btn-dark flex-fill" type="submit"><i class="bi bi-search me-1"></i>Buscar</button>
-            <a href="{{ url_for('clientes.lista') }}" class="btn btn-outline-dark">Limpiar</a>
+            <a href="{{ url_for('clientes.lista', tarea='recibo' if guardar_recibo else None) }}" class="btn btn-outline-dark">Limpiar</a>
         </div>
     </form>
 
@@ -45,7 +51,7 @@
                 {% for cliente in clientes %}
 
                 <tr>
-                    <td><a class="fw-semibold text-decoration-none" href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}">{{ cliente.nombre }}</a></td>
+                    <td><a class="fw-semibold text-decoration-none" href="{{ url_for('clientes.detalle', cliente_id=cliente.id, _anchor='recibos') if guardar_recibo else url_for('clientes.editar', cliente_id=cliente.id) }}">{{ cliente.nombre }}</a></td>
                     <td>{{ cliente.cedula }}</td>
                     <td>{{ cliente.telefono or "Sin teléfono" }}</td>
                     <td>{{ cliente.municipio or "Sin municipio" }}</td>
@@ -58,7 +64,7 @@
                         {% endif %}
                     </td>
                     <td class="text-end table-actions">
-                        <a href="{{ url_for('clientes.detalle', cliente_id=cliente.id) }}" class="btn btn-outline-dark btn-sm" aria-label="Consultar cliente {{ cliente.nombre }}"><i class="bi bi-person-vcard"></i></a>
+                        <a href="{{ url_for('clientes.detalle', cliente_id=cliente.id, _anchor='recibos' if guardar_recibo else None) }}" class="btn btn-outline-dark btn-sm" aria-label="Consultar cliente {{ cliente.nombre }}"><i class="bi bi-person-vcard"></i></a>
                         <a href="{{ url_for('riesgos.lista', q=cliente.cedula) }}" class="btn btn-outline-dark btn-sm ms-1" aria-label="Consultar cartera de {{ cliente.nombre }}"><i class="bi bi-wallet2"></i></a>
                     </td>
                 </tr>
